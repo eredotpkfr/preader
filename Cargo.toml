@@ -4,13 +4,32 @@ version = "0.1.0"
 edition = "2024"
 description = "A file reader that tracks read percentage and manages read state"
 license = "MIT"
+readme = "README.md"
+documentation = "https://docs.rs/preader"
 repository = "https://github.com/eredotpkfr/preader"
 homepage = "https://www.erdoganyoksul.com/preader/"
 keywords = ["file-reader", "resumable", "checksum", "progress", "iterator"]
 categories = ["filesystem"]
 rust-version = "1.98"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+exclude = [
+    ".github/",
+    ".gitleaks.toml",
+    ".mdl.style",
+    ".mdlrc",
+    ".pre-commit-config.yaml",
+    "book/",
+    "codecov.yml",
+    "commitlint.config.mjs",
+    "deny.toml",
+    "docs/",
+    "examples/",
+    "nextest.toml",
+    "python/",
+    "pyproject.toml",
+    "stubtest-allowlist.txt",
+    "tests/",
+    "uv.lock",
+]
 [lib]
 name = "preader"
 crate-type = ["cdylib", "rlib"]
@@ -118,3 +137,7 @@ doc-scrape-examples = true
 name = "errors"
 path = "examples/rust/errors.rs"
 doc-scrape-examples = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
