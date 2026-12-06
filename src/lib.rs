@@ -1,12 +1,12 @@
 //! # preader
 //!
 //! <p>
-//!   <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=42445a&color=e6e6e6"></picture></a>
-//!   <a href="https://app.codecov.io/gh/eredotpkfr/preader"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=42445a&color=e6e6e6&logo=codecov&logoColor=white"></picture></a>
-//!   <a href="https://crates.io/crates/preader"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/crates/v/preader?logoColor=white&color=e6e6e6&labelColor=059669"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=42445a&color=e6e6e6"></picture></a>
-//!   <a href="https://docs.rs/preader/latest/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/docsrs/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=Rust"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=42445a&color=e6e6e6&logo=Rust"></picture></a>
-//!   <a href="https://pypi.org/project/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/pypi/v/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=pypi"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=42445a&color=e6e6e6&logo=pypi"></picture></a>
-//!   <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=42445a&color=e6e6e6"></picture></a>
+//!   <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"></a>
+//!   <a href="https://app.codecov.io/gh/eredotpkfr/preader"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"></a>
+//!   <a href="https://crates.io/crates/preader"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=059669&color=e6e6e6&logoColor=white"></a>
+//!   <a href="https://docs.rs/preader/latest/preader/"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=059669&color=e6e6e6&logo=Rust&logoColor=white"></a>
+//!   <a href="https://pypi.org/project/preader/"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=059669&color=e6e6e6&logo=pypi&logoColor=white"></a>
+//!   <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"></a>
 //! </p>
 //!
 //! A file reader that tracks read percentage and manages read state
