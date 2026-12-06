@@ -6,7 +6,7 @@
   <a href="https://crates.io/crates/preader"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/crates/v/preader?logoColor=white&color=e6e6e6&labelColor=059669"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=42445a&color=e6e6e6"></picture></a>
   <a href="https://docs.rs/preader/latest/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/docsrs/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=Rust"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=42445a&color=e6e6e6&logo=Rust"></picture></a>
   <a href="https://pypi.org/project/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/pypi/v/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=pypi"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=42445a&color=e6e6e6&logo=pypi"></picture></a>
-  <a href="https://github.com/eredotpkfr/preader/actions/workflows/docs.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=059669&color=e6e6e6"><img alt="Book" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=42445a&color=e6e6e6"></picture></a>
+  <a href="https://erdoganyoksul.com/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=059669&color=e6e6e6"><img alt="Book" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=42445a&color=e6e6e6"></picture></a>
   <a href="https://pre-commit.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&color=e6e6e6&labelColor=059669"><img alt="Pre-commit" src="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&color=e6e6e6&labelColor=42445a"></picture></a>
   <a href="https://gitleaks.io/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/protected%20by-gitleaks-blue?color=e6e6e6&labelColor=059669"><img alt="Gitleaks" src="https://img.shields.io/badge/protected%20by-gitleaks-blue?color=e6e6e6&labelColor=42445a"></picture></a>
   <a href="https://github.com/rust-secure-code/safety-dance/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/unsafe-forbidden-success.svg?color=e6e6e6&labelColor=059669"><img alt="Unsafe Forbidden" src="https://img.shields.io/badge/unsafe-forbidden-success.svg?color=e6e6e6&labelColor=42445a"></picture></a>
@@ -143,7 +143,7 @@ for line in reader.lines("data.txt", state="job-1"):
 ```
 
 > [!NOTE]
-> The item being processed when you call `save()` is not included in the saved position and will be delivered again on resume. See [Saving and Resuming](https://www.erdoganyoksul.com/preader/state/saving.html) for details
+> The item being processed when you call `save()` is not included in the saved position and will be delivered again on resume. See [Saving and Resuming](https://erdoganyoksul.com/preader/state/saving.html) for details
 
 ### Managing States
 
@@ -183,11 +183,11 @@ registry.delete("job-1")
 
 ## Documentation
 
-📚 The [Book](https://www.erdoganyoksul.com/preader/) covers every feature with examples in both languages
+📚 The [Book](https://erdoganyoksul.com/preader/) covers every feature with examples in both languages
 
 🦀 Rust API reference is on [docs.rs](https://docs.rs/preader)
 
-🐍 Python API reference is available [here](https://www.erdoganyoksul.com/preader/api/python/)
+🐍 Python API reference is available [here](https://erdoganyoksul.com/preader/api/python/)
 
 ## Contributing
 
@@ -201,5 +201,5 @@ To get started, please check out the [CONTRIBUTING.md](https://github.com/eredot
 
 ## Contact
 
-Blog - [erdoganyoksul.com](https://www.erdoganyoksul.com)<br>
+Blog - [erdoganyoksul.com](https://erdoganyoksul.com)<br>
 Mail - <erdoganyoksul3@gmail.com>

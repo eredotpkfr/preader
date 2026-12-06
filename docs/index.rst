@@ -17,6 +17,6 @@ Python API Reference
 Links
 -----
 
-- `Documentation <https://www.erdoganyoksul.com/preader/>`_
+- `Documentation <https://erdoganyoksul.com/preader/>`_
 - `Rust API <https://docs.rs/preader>`_
 - `GitHub <https://github.com/eredotpkfr/preader>`_
