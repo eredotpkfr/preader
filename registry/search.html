@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -200,7 +200,7 @@ for name in reader.states().search("^batch-")? {
 <p>When you create an iterator without specifying a state name (or with <code>state=None</code> in Python), preader auto-generates a name from the SHA-256 hash of the file’s canonical path. You can look up what that name would be with <code>autoname</code></p>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">let name = reader.states().autoname(&amp;file);
-println!("auto-name for data.bin: {name}");</code></pre>
+println!("auto-name for data.txt: {name}");</code></pre>
 <blockquote>
 <p><code>autoname</code> is available in Rust only. In Python, the auto-name is computed internally when <code>state</code> is <code>None</code></p>
 </blockquote>

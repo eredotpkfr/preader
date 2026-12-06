@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -192,7 +192,7 @@ fn main() -&gt; preader::Result&lt;()&gt; {
     };
 
     let reader = PReader::from(config);
-    let mut lines = reader.lines("data.bin").state("job-1").build()?;
+    let mut lines = reader.lines("data.txt").state("job-1").build()?;
 
     while let Some(line) = lines.next() {
         let line = line?;
@@ -212,7 +212,7 @@ fn main() -&gt; preader::Result&lt;()&gt; {
 config = Config(state_dir="/tmp/states")
 reader = PReader(config=config)
 
-for line in (lines := reader.lines("data.bin", state="job-1")):
+for line in (lines := reader.lines("data.txt", state="job-1")):
     print(f"{line}, {lines.percent():.1f}% done")
 
 print(f"saved at byte {(state := lines.save()).position}")
@@ -221,7 +221,7 @@ print(f"saved at byte {(state := lines.save()).position}")
 <ol>
 <li>You create a <code>Config</code> that tells <code>preader</code> where to store state files. The remaining fields keep their <a href="../configuration/defaults.html">defaults</a></li>
 <li>You create a <code>PReader</code> from that config</li>
-<li>You open a line iterator on <code>data.bin</code> with the state name <code>"job-1"</code>. If a saved state with that name exists, the iterator resumes from the saved position. Otherwise it starts from the beginning</li>
+<li>You open a line iterator on <code>data.txt</code> with the state name <code>"job-1"</code>. If a saved state with that name exists, the iterator resumes from the saved position. Otherwise it starts from the beginning</li>
 <li>You iterate through lines, checking <code>percent()</code> after each one</li>
 <li>You call <code>save()</code> to persist the final position to disk</li>
 </ol>
@@ -229,7 +229,7 @@ print(f"saved at byte {(state := lines.save()).position}")
 <p>The next time you run the same code, the iterator picks up from the saved position:</p>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">// Second run, resumes from where "job-1" left off
-let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut lines = reader.lines("data.txt").state("job-1").build()?;
 
 while let Some(line) = lines.next() {
     let line = line?;
@@ -238,7 +238,7 @@ while let Some(line) = lines.next() {
 }</code></pre>
 <p><strong>Python</strong></p>
 <pre><code class="language-python"># Second run, resumes from where "job-1" left off
-for line in reader.lines("data.bin", state="job-1"):
+for line in reader.lines("data.txt", state="job-1"):
     print(f"resumed: {line}")
 </code></pre>
 <blockquote>

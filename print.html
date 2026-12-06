@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-383145b9.js";
+            window.path_to_searchindex_js = "searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4de32971.js"></script>
@@ -240,7 +240,7 @@ fn main() -&gt; preader::Result&lt;()&gt; {
     };
 
     let reader = PReader::from(config);
-    let mut lines = reader.lines("data.bin").state("job-1").build()?;
+    let mut lines = reader.lines("data.txt").state("job-1").build()?;
 
     while let Some(line) = lines.next() {
         let line = line?;
@@ -260,7 +260,7 @@ fn main() -&gt; preader::Result&lt;()&gt; {
 config = Config(state_dir="/tmp/states")
 reader = PReader(config=config)
 
-for line in (lines := reader.lines("data.bin", state="job-1")):
+for line in (lines := reader.lines("data.txt", state="job-1")):
     print(f"{line}, {lines.percent():.1f}% done")
 
 print(f"saved at byte {(state := lines.save()).position}")
@@ -269,7 +269,7 @@ print(f"saved at byte {(state := lines.save()).position}")
 <ol>
 <li>You create a <code>Config</code> that tells <code>preader</code> where to store state files. The remaining fields keep their <a href="#defaults">defaults</a></li>
 <li>You create a <code>PReader</code> from that config</li>
-<li>You open a line iterator on <code>data.bin</code> with the state name <code>"job-1"</code>. If a saved state with that name exists, the iterator resumes from the saved position. Otherwise it starts from the beginning</li>
+<li>You open a line iterator on <code>data.txt</code> with the state name <code>"job-1"</code>. If a saved state with that name exists, the iterator resumes from the saved position. Otherwise it starts from the beginning</li>
 <li>You iterate through lines, checking <code>percent()</code> after each one</li>
 <li>You call <code>save()</code> to persist the final position to disk</li>
 </ol>
@@ -277,7 +277,7 @@ print(f"saved at byte {(state := lines.save()).position}")
 <p>The next time you run the same code, the iterator picks up from the saved position:</p>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">// Second run, resumes from where "job-1" left off
-let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut lines = reader.lines("data.txt").state("job-1").build()?;
 
 while let Some(line) = lines.next() {
     let line = line?;
@@ -286,7 +286,7 @@ while let Some(line) = lines.next() {
 }</code></pre>
 <p><strong>Python</strong></p>
 <pre><code class="language-python"># Second run, resumes from where "job-1" left off
-for line in reader.lines("data.bin", state="job-1"):
+for line in reader.lines("data.txt", state="job-1"):
     print(f"resumed: {line}")
 </code></pre>
 <blockquote>
@@ -347,7 +347,7 @@ registry.delete("job-1")
 <pre><code class="language-rust ignore">use preader::PReader;
 
 let reader = PReader::default();
-let lines = reader.lines("data.bin").build()?;
+let lines = reader.lines("data.txt").build()?;
 
 for line in lines {
     println!("{}", line?);
@@ -357,7 +357,7 @@ for line in lines {
 
 reader = PReader()
 
-for line in reader.lines("data.bin"):
+for line in reader.lines("data.txt"):
     print(line)
 </code></pre>
 <blockquote>
@@ -387,7 +387,7 @@ for line in reader.lines("data.bin"):
 <li>With <code>keepends</code>: yields <code>"hello\n"</code>, <code>"world\n"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin").keepends(true).build()?;
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt").keepends(true).build()?;
 
 for line in lines {
     let line = line?;
@@ -395,7 +395,7 @@ for line in lines {
     print!("{line}");
 }</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">for line in reader.lines("data.bin", keepends=True):
+<pre><code class="language-python">for line in reader.lines("data.txt", keepends=True):
     # line includes the trailing \n or \r\n
     print(line, end="")
 </code></pre>
@@ -407,14 +407,14 @@ for line in lines {
 <li>With <code>skip_empty</code>: yields <code>"line-0"</code>, <code>"line-2"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .skip_empty(true)
     .build()?
     .collect::&lt;preader::Result&lt;Vec&lt;_&gt;&gt;&gt;()?;
 
 // ["line-0", "line-2"]</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">lines = list(reader.lines("data.bin", skip_empty=True))
+<pre><code class="language-python">lines = list(reader.lines("data.txt", skip_empty=True))
 # ["line-0", "line-2"]
 </code></pre>
 <blockquote>
@@ -428,7 +428,7 @@ for line in lines {
 <li>With <code>align</code>: yields <code>"efgh"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .start(2)
     .align(true)
     .build()?;</code></pre>
@@ -436,7 +436,7 @@ for line in lines {
 <pre><code class="language-python">from preader import IteratorOptions
 
 options = IteratorOptions(start=2)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="bytes"><a class="header" href="#bytes">Bytes</a></h1>
@@ -647,7 +647,7 @@ segments = list(reader.segments("data.bin", delimiter=b",", skip_empty=True))
 <pre><code class="language-rust ignore">use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut lines = reader.lines("data.txt").state("job-1").build()?;
 let mut count = 0;
 
 while let Some(line) = lines.next() {
@@ -669,14 +669,14 @@ while let Some(line) = lines.next() {
 }
 
 // Second run, resumes from the last checkpoint, not from line 5
-for line in reader.lines("data.bin").state("job-1").build()? {
+for line in reader.lines("data.txt").state("job-1").build()? {
     println!("resumed: {}", line?);
 }</code></pre>
 <p><strong>Python</strong></p>
 <pre><code class="language-python">from preader import PReader
 
 reader = PReader()
-first = reader.lines("data.bin", state="job-1")
+first = reader.lines("data.txt", state="job-1")
 
 for count, line in enumerate(first, start=1):
     print(f"read {line}")
@@ -689,7 +689,7 @@ for count, line in enumerate(first, start=1):
         break
 
 # Second run, resumes from the last checkpoint
-for line in reader.lines("data.bin", state="job-1"):
+for line in reader.lines("data.txt", state="job-1"):
     print(f"resumed: {line}")
 </code></pre>
 <p>Checkpoints are saved after lines 2 and 4. The first run stops at line 5 without saving. The second run resumes from the line 4 checkpoint, re-reads line 4, and continues with line 5</p>
@@ -729,10 +729,10 @@ let config = Config {
 let reader = PReader::from(config);
 
 // First run, read 300 lines, autosave happens automatically
-let count = reader.lines("data.bin").build()?.take(300).count();
+let count = reader.lines("data.txt").build()?.take(300).count();
 
 // Second run, resumes from the last autosave
-let mut resumed = reader.lines("data.bin").build()?;
+let mut resumed = reader.lines("data.txt").build()?;
 println!("resumes at {:.1}%", resumed.percent());</code></pre>
 <p><strong>Python</strong></p>
 <pre><code class="language-python">from itertools import islice
@@ -746,12 +746,12 @@ config = Config(
 )
 
 reader = PReader(config=config)
-first = reader.lines("data.bin")
+first = reader.lines("data.txt")
 
 list(islice(first, 300))
 del first  # triggers autosave on drop
 
-resumed = reader.lines("data.bin")
+resumed = reader.lines("data.txt")
 print(f"resumes at {resumed.percent():.1f}%")
 </code></pre>
 <h2 id="when-autosave-triggers"><a class="header" href="#when-autosave-triggers">When Autosave Triggers</a></h2>
@@ -890,8 +890,8 @@ def resume(reader: PReader, file) -&gt; LineIterator:
 <pre><code class="language-rust ignore">use std::io::Write;
 use preader::PReader;
 
-let file = std::path::PathBuf::from("data.bin");
-let moved = std::path::PathBuf::from("moved.bin");
+let file = std::path::PathBuf::from("data.txt");
+let moved = std::path::PathBuf::from("moved.txt");
 
 std::fs::write(&amp;file, "line-0\nline-1\n")?;
 
@@ -927,8 +927,8 @@ for line in resume(&amp;reader, &amp;moved)? {
 <pre><code class="language-python">from pathlib import Path
 from preader import PReader
 
-file = Path("data.bin")
-moved = Path("moved.bin")
+file = Path("data.txt")
+moved = Path("moved.txt")
 
 file.write_text("line-0\nline-1\n")
 
@@ -1076,7 +1076,7 @@ for name in reader.states().search("^batch-")? {
 <p>When you create an iterator without specifying a state name (or with <code>state=None</code> in Python), preader auto-generates a name from the SHA-256 hash of the file’s canonical path. You can look up what that name would be with <code>autoname</code></p>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">let name = reader.states().autoname(&amp;file);
-println!("auto-name for data.bin: {name}");</code></pre>
+println!("auto-name for data.txt: {name}");</code></pre>
 <blockquote>
 <p><code>autoname</code> is available in Rust only. In Python, the auto-name is computed internally when <code>state</code> is <code>None</code></p>
 </blockquote>
@@ -1127,7 +1127,7 @@ del reader.states["job-1"]
 <h1 id="windowing"><a class="header" href="#windowing">Windowing</a></h1>
 <p>Windowing lets you control which portion of a file an iterator reads. You can set a byte range, skip a number of items, limit how many items to yield, or align the start to an item boundary</p>
 <p>In Rust, these options are set through builder methods:</p>
-<pre><code class="language-rust ignore">reader.lines("data.bin")
+<pre><code class="language-rust ignore">reader.lines("data.txt")
     .start(100)
     .end(500)
     .skip(2)
@@ -1138,7 +1138,7 @@ del reader.states["job-1"]
 
 options = IteratorOptions(start=100, end=500, skip=2, limit=10)
 
-reader.lines("data.bin", options=options)
+reader.lines("data.txt", options=options)
 </code></pre>
 <p>When you use multiple windowing options together, they are applied in this order:</p>
 <ol>
@@ -1149,7 +1149,7 @@ reader.lines("data.bin", options=options)
 </ol>
 <p>This means <code>skip</code> and <code>limit</code> operate within the byte range, not across the entire file</p>
 <pre><code class="language-rust ignore">// Read bytes 100-500, skip the first 2 lines in that range, yield at most 10
-reader.lines("data.bin")
+reader.lines("data.txt")
     .start(100)
     .end(500)
     .align(true)
@@ -1160,7 +1160,7 @@ reader.lines("data.bin")
 
 options = IteratorOptions(start=100, end=500, skip=2, limit=10)
 
-reader.lines("data.bin", align_start=True, options=options)
+reader.lines("data.txt", align_start=True, options=options)
 </code></pre>
 <p>The following pages explain each option and how they interact</p>
 <ul>
@@ -1178,7 +1178,7 @@ reader.lines("data.bin", align_start=True, options=options)
 <p>The byte offset at which no new item starts. For line and segment iterators, an item that begins before <code>end</code> is yielded in full even if it extends past <code>end</code>. For chunk iterators, the last chunk is truncated to fit within the remaining range. Default: <code>u64::MAX</code> (no limit)</p>
 <h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .start(100)
     .end(500)
     .build()?;
@@ -1191,7 +1191,7 @@ for line in lines {
 
 options = IteratorOptions(start=100, end=500)
 
-for line in reader.lines("data.bin", options=options):
+for line in reader.lines("data.txt", options=options):
     print(line)
 </code></pre>
 <blockquote>
@@ -1212,7 +1212,7 @@ for line in reader.lines("data.bin", options=options):
 <h2 id="examples-1"><a class="header" href="#examples-1">Examples</a></h2>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">// Skip the first 10 lines, then read the next 5
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .skip(10)
     .limit(5)
     .build()?;
@@ -1225,7 +1225,7 @@ for line in lines {
 
 options = IteratorOptions(skip=10, limit=5)
 
-for line in reader.lines("data.bin", options=options):
+for line in reader.lines("data.txt", options=options):
     print(line)
 </code></pre>
 <p>You can combine <code>skip</code> and <code>limit</code> with <code>start</code> and <code>end</code>. The byte range is applied first, then <code>skip</code> and <code>limit</code> operate within that range</p>
@@ -1241,7 +1241,7 @@ for line in reader.lines("data.bin", options=options):
 <p>The same iterator with alignment enabled skips the partial <code>"o\n"</code> and yields only <code>"world"</code>, a complete line</p>
 <h2 id="examples-2"><a class="header" href="#examples-2">Examples</a></h2>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .start(4)
     .align(true)
     .build()?;</code></pre>
@@ -1249,7 +1249,7 @@ for line in reader.lines("data.bin", options=options):
 <pre><code class="language-python">from preader import IteratorOptions
 
 options = IteratorOptions(start=4)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 </code></pre>
 <p>The same option is available on the segment iterator:</p>
 <p><strong>Rust</strong></p>
@@ -1514,11 +1514,11 @@ except StateConflictError:
 <h2 id="hierarchical-names"><a class="header" href="#hierarchical-names">Hierarchical Names</a></h2>
 <p>A <code>/</code> in a state name creates subdirectories in the state directory. For example, the name <code>"batch/2024/job-1"</code> stores the state file at <code>&lt;state_dir&gt;/batch/2024/job-1.state.json</code></p>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .state("batch/2024/job-1")
     .build()?;</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">lines = reader.lines("data.bin", state="batch/2024/job-1")
+<pre><code class="language-python">lines = reader.lines("data.txt", state="batch/2024/job-1")
 </code></pre>
 <p>You can organize states by project, date, or any other grouping</p>
 <h2 id="examples-of-invalid-names"><a class="header" href="#examples-of-invalid-names">Examples of Invalid Names</a></h2>
@@ -1689,7 +1689,7 @@ config = Config(state_dir="/tmp/states", auto_save_state=True)
 use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").build()?;
+let mut lines = reader.lines("data.txt").build()?;
 let bar = ProgressBar::new(100);
 
 bar.set_style(
@@ -1711,7 +1711,7 @@ bar.abandon();</code></pre>
 from preader import PReader
 
 reader = PReader()
-lines = reader.lines("data.bin")
+lines = reader.lines("data.txt")
 
 bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 
@@ -1770,7 +1770,7 @@ lines = reader.lines(file, state="job-1")
 <pre><code class="language-rust ignore">use preader::{IteratorRead, PReader};
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").build()?;
+let mut lines = reader.lines("data.txt").build()?;
 
 while let Some(line) = lines.read()? {
     // `line` is a &amp;str borrowed from the iterator's internal buffer

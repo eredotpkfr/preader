@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -194,7 +194,7 @@
 <h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
 <p><strong>Rust</strong></p>
 <pre><code class="language-rust ignore">// Skip the first 10 lines, then read the next 5
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .skip(10)
     .limit(5)
     .build()?;
@@ -207,7 +207,7 @@ for line in lines {
 
 options = IteratorOptions(skip=10, limit=5)
 
-for line in reader.lines("data.bin", options=options):
+for line in reader.lines("data.txt", options=options):
     print(line)
 </code></pre>
 <p>You can combine <code>skip</code> and <code>limit</code> with <code>start</code> and <code>end</code>. The byte range is applied first, then <code>skip</code> and <code>limit</code> operate within that range</p>

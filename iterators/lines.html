@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -187,7 +187,7 @@
 <pre><code class="language-rust ignore">use preader::PReader;
 
 let reader = PReader::default();
-let lines = reader.lines("data.bin").build()?;
+let lines = reader.lines("data.txt").build()?;
 
 for line in lines {
     println!("{}", line?);
@@ -197,7 +197,7 @@ for line in lines {
 
 reader = PReader()
 
-for line in reader.lines("data.bin"):
+for line in reader.lines("data.txt"):
     print(line)
 </code></pre>
 <blockquote>
@@ -227,7 +227,7 @@ for line in reader.lines("data.bin"):
 <li>With <code>keepends</code>: yields <code>"hello\n"</code>, <code>"world\n"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin").keepends(true).build()?;
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt").keepends(true).build()?;
 
 for line in lines {
     let line = line?;
@@ -235,7 +235,7 @@ for line in lines {
     print!("{line}");
 }</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">for line in reader.lines("data.bin", keepends=True):
+<pre><code class="language-python">for line in reader.lines("data.txt", keepends=True):
     # line includes the trailing \n or \r\n
     print(line, end="")
 </code></pre>
@@ -247,14 +247,14 @@ for line in lines {
 <li>With <code>skip_empty</code>: yields <code>"line-0"</code>, <code>"line-2"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .skip_empty(true)
     .build()?
     .collect::&lt;preader::Result&lt;Vec&lt;_&gt;&gt;&gt;()?;
 
 // ["line-0", "line-2"]</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">lines = list(reader.lines("data.bin", skip_empty=True))
+<pre><code class="language-python">lines = list(reader.lines("data.txt", skip_empty=True))
 # ["line-0", "line-2"]
 </code></pre>
 <blockquote>
@@ -268,7 +268,7 @@ for line in lines {
 <li>With <code>align</code>: yields <code>"efgh"</code></li>
 </ul>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .start(2)
     .align(true)
     .build()?;</code></pre>
@@ -276,7 +276,7 @@ for line in lines {
 <pre><code class="language-python">from preader import IteratorOptions
 
 options = IteratorOptions(start=2)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 </code></pre>
 
                     </main>

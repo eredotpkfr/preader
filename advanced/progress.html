@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -198,7 +198,7 @@
 use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").build()?;
+let mut lines = reader.lines("data.txt").build()?;
 let bar = ProgressBar::new(100);
 
 bar.set_style(
@@ -220,7 +220,7 @@ bar.abandon();</code></pre>
 from preader import PReader
 
 reader = PReader()
-lines = reader.lines("data.bin")
+lines = reader.lines("data.txt")
 
 bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 

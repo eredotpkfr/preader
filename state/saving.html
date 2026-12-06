@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -190,7 +190,7 @@
 <pre><code class="language-rust ignore">use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut lines = reader.lines("data.txt").state("job-1").build()?;
 let mut count = 0;
 
 while let Some(line) = lines.next() {
@@ -212,14 +212,14 @@ while let Some(line) = lines.next() {
 }
 
 // Second run, resumes from the last checkpoint, not from line 5
-for line in reader.lines("data.bin").state("job-1").build()? {
+for line in reader.lines("data.txt").state("job-1").build()? {
     println!("resumed: {}", line?);
 }</code></pre>
 <p><strong>Python</strong></p>
 <pre><code class="language-python">from preader import PReader
 
 reader = PReader()
-first = reader.lines("data.bin", state="job-1")
+first = reader.lines("data.txt", state="job-1")
 
 for count, line in enumerate(first, start=1):
     print(f"read {line}")
@@ -232,7 +232,7 @@ for count, line in enumerate(first, start=1):
         break
 
 # Second run, resumes from the last checkpoint
-for line in reader.lines("data.bin", state="job-1"):
+for line in reader.lines("data.txt", state="job-1"):
     print(f"resumed: {line}")
 </code></pre>
 <p>Checkpoints are saved after lines 2 and 4. The first run stops at line 5 without saving. The second run resumes from the line 4 checkpoint, re-reads line 4, and continues with line 5</p>

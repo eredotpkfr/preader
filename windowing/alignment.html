@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -188,7 +188,7 @@
 <p>The same iterator with alignment enabled skips the partial <code>"o\n"</code> and yields only <code>"world"</code>, a complete line</p>
 <h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .start(4)
     .align(true)
     .build()?;</code></pre>
@@ -196,7 +196,7 @@
 <pre><code class="language-python">from preader import IteratorOptions
 
 options = IteratorOptions(start=4)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 </code></pre>
 <p>The same option is available on the segment iterator:</p>
 <p><strong>Rust</strong></p>

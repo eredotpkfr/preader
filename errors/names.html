@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-383145b9.js";
+            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -199,11 +199,11 @@
 <h2 id="hierarchical-names"><a class="header" href="#hierarchical-names">Hierarchical Names</a></h2>
 <p>A <code>/</code> in a state name creates subdirectories in the state directory. For example, the name <code>"batch/2024/job-1"</code> stores the state file at <code>&lt;state_dir&gt;/batch/2024/job-1.state.json</code></p>
 <p><strong>Rust</strong></p>
-<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+<pre><code class="language-rust ignore">let lines = reader.lines("data.txt")
     .state("batch/2024/job-1")
     .build()?;</code></pre>
 <p><strong>Python</strong></p>
-<pre><code class="language-python">lines = reader.lines("data.bin", state="batch/2024/job-1")
+<pre><code class="language-python">lines = reader.lines("data.txt", state="batch/2024/job-1")
 </code></pre>
 <p>You can organize states by project, date, or any other grouping</p>
 <h2 id="examples-of-invalid-names"><a class="header" href="#examples-of-invalid-names">Examples of Invalid Names</a></h2>
