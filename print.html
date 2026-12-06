@@ -9,7 +9,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A Python package that reads a file along with its read percentage">
+        <meta name="description" content="A file reader that tracks read percentage and manages read state">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,11 +35,11 @@
         <script>
             const path_to_root = "";
             const default_light_theme = "ayu";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4913b2ae.js";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-da9a4e22.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-e19b1524.js"></script>
+        <script src="toc-4de32971.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +178,1616 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="chapter-1"><a class="header" href="#chapter-1">Chapter 1</a></h1>
+                        <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<p><code>preader</code> is a file reader that tracks read progress and manages read state. You can read a file in <code>chunks</code>, <code>lines</code>, <code>bytes</code>, or delimited <code>segments</code>, save your position at any point, and resume later from exactly where you left off, even after a restart</p>
+<p>The library is available as a <a href="https://crates.io/crates/preader">Rust crate</a> and as a <a href="https://pypi.org/project/preader/">Python package</a> (via <a href="https://pyo3.rs/">PyO3</a> bindings). Both APIs expose the same features with the same semantics</p>
+<h2 id="features"><a class="header" href="#features">Features</a></h2>
+<ul>
+<li>🛠️ <strong>Multiple Iterators:</strong> Read files using <code>lines()</code>, <code>bytes()</code>, <code>chunks()</code>, or <code>segments()</code> depending on your use case</li>
+<li>▶️ <strong>Resumable Reads:</strong> Persist your read position to disk using <code>save()</code>, then resume from the same state whenever you want</li>
+<li>🏁 <strong>Read Percentage:</strong> Track how far you have read through the file with the <code>percent()</code> method</li>
+<li>💾 <strong>Autosave:</strong> Automatically saves your state at a configurable byte interval so you don’t lose progress if the program crashes</li>
+<li>📁 <strong>State Management:</strong> Manage saved states through the registry with <code>names()</code>, <code>load()</code>, <code>search()</code>, <code>delete()</code>, <code>resync()</code> and more</li>
+<li>🔒 <strong>State Verification:</strong> Checks file size, path, modification time, and fingerprint before resuming to detect changes</li>
+<li>🎛️ <strong>Windowing:</strong> Control the read range with <code>start</code>, <code>end</code>, <code>skip</code>, and <code>limit</code> parameters</li>
+<li>💻 <strong>Cross Platform:</strong> Works on Linux, macOS, and Windows with portable state naming rules</li>
+</ul>
+<h2 id="who-is-this-for"><a class="header" href="#who-is-this-for">Who Is This For?</a></h2>
+<p><code>preader</code> is useful when you process large files and need to:</p>
+<ul>
+<li>Resume after an interruption without starting over</li>
+<li>Track how much of a file you have processed</li>
+<li>Manage read state for multiple files or multiple jobs on the same file</li>
+<li>Detect when a file has changed since you last read it</li>
+</ul>
+<p>Common use cases include log processing, data pipelines, ETL jobs, and any batch work over large files</p>
+<h2 id="getting-started"><a class="header" href="#getting-started">Getting Started</a></h2>
+<p>Head to the <a href="#quickstart">Quickstart</a> to read your first file and save your position in a few lines of code</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="getting-started-1"><a class="header" href="#getting-started-1">Getting Started</a></h1>
+<p>This chapter walks you through installing <code>preader</code> and reading your first file</p>
+<ul>
+<li>📦 <a href="#installation">Installation</a>: Add the <a href="https://crates.io/crates/preader">Rust crate</a> or the <a href="https://pypi.org/project/preader/">Python package</a> to your project</li>
+<li>🚀 <a href="#quickstart">Quickstart</a>: Read a file line by line, track progress, and save your position</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
+<h2 id="rust"><a class="header" href="#rust">Rust</a></h2>
+<p>🦀 Add <code>preader</code> to your project with Cargo</p>
+<pre><code class="language-bash">cargo add preader
+</code></pre>
+<p>Or add it manually to your <code>Cargo.toml</code></p>
+<pre><code class="language-toml">[dependencies]
+preader = "0.1"
+</code></pre>
+<h2 id="python"><a class="header" href="#python">Python</a></h2>
+<p>🐍 Install with pip</p>
+<pre><code class="language-bash">pip install preader
+</code></pre>
+<p>⚡ Or with <a href="https://docs.astral.sh/uv/">uv</a></p>
+<pre><code class="language-bash">uv add preader
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="quickstart"><a class="header" href="#quickstart">Quickstart</a></h1>
+<p>This page shows how to read a file line by line, track progress, and save your position</p>
+<h2 id="rust-1"><a class="header" href="#rust-1">Rust</a></h2>
+<pre><code class="language-rust ignore">use preader::{Config, PReader};
+
+fn main() -&gt; preader::Result&lt;()&gt; {
+    let config = Config {
+        state_dir: "/tmp/states".into(),
+        ..Config::default()
+    };
+
+    let reader = PReader::from(config);
+    let mut lines = reader.lines("data.bin").state("job-1").build()?;
+
+    while let Some(line) = lines.next() {
+        let line = line?;
+
+        println!("{line}, {:.1}% done", lines.percent());
+    }
+
+    let state = lines.save()?;
+
+    println!("saved at byte {}", state.position);
+
+    Ok(())
+}</code></pre>
+<h2 id="python-1"><a class="header" href="#python-1">Python</a></h2>
+<pre><code class="language-python">from preader import Config, PReader
+
+config = Config(state_dir="/tmp/states")
+reader = PReader(config=config)
+
+for line in (lines := reader.lines("data.bin", state="job-1")):
+    print(f"{line}, {lines.percent():.1f}% done")
+
+print(f"saved at byte {(state := lines.save()).position}")
+</code></pre>
+<h2 id="what-happens-here"><a class="header" href="#what-happens-here">What Happens Here</a></h2>
+<ol>
+<li>You create a <code>Config</code> that tells <code>preader</code> where to store state files. The remaining fields keep their <a href="#defaults">defaults</a></li>
+<li>You create a <code>PReader</code> from that config</li>
+<li>You open a line iterator on <code>data.bin</code> with the state name <code>"job-1"</code>. If a saved state with that name exists, the iterator resumes from the saved position. Otherwise it starts from the beginning</li>
+<li>You iterate through lines, checking <code>percent()</code> after each one</li>
+<li>You call <code>save()</code> to persist the final position to disk</li>
+</ol>
+<h2 id="resuming"><a class="header" href="#resuming">Resuming</a></h2>
+<p>The next time you run the same code, the iterator picks up from the saved position:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">// Second run, resumes from where "job-1" left off
+let mut lines = reader.lines("data.bin").state("job-1").build()?;
+
+while let Some(line) = lines.next() {
+    let line = line?;
+
+    println!("resumed: {line}");
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python"># Second run, resumes from where "job-1" left off
+for line in reader.lines("data.bin", state="job-1"):
+    print(f"resumed: {line}")
+</code></pre>
+<blockquote>
+<p>If you call <code>save()</code> during iteration, the item being processed is not included in the saved position and will be delivered again on resume. See <a href="#saving-and-resuming">Saving and Resuming</a> for details</p>
+</blockquote>
+<h2 id="managing-states"><a class="header" href="#managing-states">Managing States</a></h2>
+<p>Every <code>PReader</code> has a state registry for listing, loading, and deleting saved states. Access it with <code>reader.states()</code> in Rust or <code>reader.states</code> in Python</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let registry = reader.states();
+
+for name in registry.names()? {
+    let name = name?;
+    let state = registry.load(&amp;name)?;
+
+    println!("{name}: byte {}", state.position);
+}
+
+registry.delete("job-1")?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">registry = reader.states
+
+for name in registry.names():
+    state = registry.load(name)
+
+    print(f"{name}: byte {state.position}")
+
+registry.delete("job-1")
+</code></pre>
+<p>See <a href="#state-registry">State Registry</a> for the full API including <code>search()</code>, <code>find()</code>, <code>exists()</code>, <code>clear()</code>, and more</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="iterators"><a class="header" href="#iterators">Iterators</a></h1>
+<p><code>preader</code> has several iterator types, each for a different kind of file content:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Iterator</th><th style="text-align: left">Yields</th><th style="text-align: left">Use When</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><a href="#lines">Lines</a></td><td style="text-align: left">UTF-8 strings</td><td style="text-align: left">The file is text with newline-separated records</td></tr>
+<tr><td style="text-align: left"><a href="#bytes">Bytes</a></td><td style="text-align: left">Single bytes</td><td style="text-align: left">You need byte-level control</td></tr>
+<tr><td style="text-align: left"><a href="#chunks">Chunks</a></td><td style="text-align: left">Byte slices</td><td style="text-align: left">You want to process raw data in even blocks</td></tr>
+<tr><td style="text-align: left"><a href="#segments">Segments</a></td><td style="text-align: left">Delimiter separated byte slices</td><td style="text-align: left">The file uses a custom delimiter (e.g. <code>CSV</code> fields)</td></tr>
+</tbody>
+</table>
+</div>
+<p>All iterators share a common interface:</p>
+<ul>
+<li><code>state</code> / <code>state()</code> returns a snapshot of the current read position and file metadata</li>
+<li><code>percent()</code> returns progress through the file as a floating-point percentage</li>
+<li><code>save()</code> persists the current position to disk and returns the saved state</li>
+</ul>
+<p>They differ in what they yield and which options they accept. Each page below covers one type with its options and examples in both Rust and Python</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="lines"><a class="header" href="#lines">Lines</a></h1>
+<p>The line iterator reads a file as UTF-8 text, yielding one line at a time. In Rust it yields <code>Result&lt;String&gt;</code>; in Python it yields <code>str</code></p>
+<h2 id="basic-usage"><a class="header" href="#basic-usage">Basic Usage</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let lines = reader.lines("data.bin").build()?;
+
+for line in lines {
+    println!("{}", line?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+
+for line in reader.lines("data.bin"):
+    print(line)
+</code></pre>
+<blockquote>
+<p>Lines are split on <code>\n</code> only. A bare <code>\r</code> is not treated as a line separator. A <code>\r\n</code> sequence is treated as a single line ending</p>
+</blockquote>
+<blockquote>
+<p>Invalid UTF-8 bytes cause a <code>Utf8</code> error in Rust and a <code>ValueError</code> in Python. The iterator does not silently skip invalid data</p>
+</blockquote>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Option</th><th style="text-align: left">Rust Builder Method</th><th style="text-align: left">Python Keyword</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Keep line endings</td><td style="text-align: left"><code>keepends(true)</code></td><td style="text-align: left"><code>keepends=True</code></td></tr>
+<tr><td style="text-align: left">Skip empty lines</td><td style="text-align: left"><code>skip_empty(true)</code></td><td style="text-align: left"><code>skip_empty=True</code></td></tr>
+<tr><td style="text-align: left">Align start</td><td style="text-align: left"><code>align(true)</code></td><td style="text-align: left"><code>align_start=True</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="keeping-line-endings"><a class="header" href="#keeping-line-endings">Keeping Line Endings</a></h2>
+<p>By default, line terminators are stripped from the yielded strings. Set <code>keepends</code> to preserve them</p>
+<p>Given a file containing <code>"hello\nworld\n"</code>:</p>
+<ul>
+<li>Without <code>keepends</code>: yields <code>"hello"</code>, <code>"world"</code></li>
+<li>With <code>keepends</code>: yields <code>"hello\n"</code>, <code>"world\n"</code></li>
+</ul>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin").keepends(true).build()?;
+
+for line in lines {
+    let line = line?;
+    // line includes the trailing \n or \r\n
+    print!("{line}");
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">for line in reader.lines("data.bin", keepends=True):
+    # line includes the trailing \n or \r\n
+    print(line, end="")
+</code></pre>
+<h2 id="skipping-empty-lines"><a class="header" href="#skipping-empty-lines">Skipping Empty Lines</a></h2>
+<p>When <code>skip_empty</code> is enabled, lines that are empty after stripping the terminator are not yielded</p>
+<p>Given a file containing <code>"line-0\n\nline-2\n"</code>:</p>
+<ul>
+<li>Without <code>skip_empty</code>: yields <code>"line-0"</code>, <code>""</code>, <code>"line-2"</code></li>
+<li>With <code>skip_empty</code>: yields <code>"line-0"</code>, <code>"line-2"</code></li>
+</ul>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+    .skip_empty(true)
+    .build()?
+    .collect::&lt;preader::Result&lt;Vec&lt;_&gt;&gt;&gt;()?;
+
+// ["line-0", "line-2"]</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">lines = list(reader.lines("data.bin", skip_empty=True))
+# ["line-0", "line-2"]
+</code></pre>
+<blockquote>
+<p>Empty lines still count toward the <code>skip</code> option but not toward <code>limit</code>. If you set <code>skip(1)</code> and <code>skip_empty(true)</code> on a file starting with a blank line, the blank line is counted as the skipped item even though it would not have been yielded</p>
+</blockquote>
+<h2 id="aligning-the-start"><a class="header" href="#aligning-the-start">Aligning the Start</a></h2>
+<p>When you set a <code>start</code> byte offset that lands in the middle of a line, <code>align</code> (Rust) / <code>align_start</code> (Python) skips the partial first line and begins reading at the next complete line</p>
+<p>Given a file containing <code>"abcd\nefgh\n"</code> and <code>start</code> set to 2 (which lands on <code>c</code> inside <code>"abcd"</code>):</p>
+<ul>
+<li>Without <code>align</code>: yields <code>"cd"</code>, <code>"efgh"</code></li>
+<li>With <code>align</code>: yields <code>"efgh"</code></li>
+</ul>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+    .start(2)
+    .align(true)
+    .build()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(start=2)
+lines = reader.lines("data.bin", align_start=True, options=options)
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="bytes"><a class="header" href="#bytes">Bytes</a></h1>
+<p>The byte iterator reads a file one byte at a time. In Rust it yields <code>Result&lt;u8&gt;</code>; in Python it yields single-byte <code>bytes</code> objects</p>
+<p>This iterator has no extra options beyond the common ones (<code>state</code>, <code>start</code>, <code>end</code>, <code>skip</code>, <code>limit</code>). It is useful for binary protocols or when you need byte-level control</p>
+<h2 id="basic-usage-1"><a class="header" href="#basic-usage-1">Basic Usage</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let bytes: Vec&lt;u8&gt; = reader.bytes("data.bin")
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;
+
+println!("read {} bytes", bytes.len());</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+data = b"".join(reader.bytes("data.bin"))
+print(f"read {len(data)} bytes")
+</code></pre>
+<h2 id="reading-a-window"><a class="header" href="#reading-a-window">Reading a Window</a></h2>
+<p>You can combine <code>skip</code> and <code>limit</code> to read a specific range of bytes</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">// Read 4 bytes starting from the 4th byte (skip first 3)
+let window = reader.bytes("data.bin")
+    .skip(3)
+    .limit(4)
+    .build()?
+    .collect::&lt;preader::Result&lt;Vec&lt;_&gt;&gt;&gt;()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(skip=3, limit=4)
+window = b"".join(reader.bytes("data.bin", options=options))
+</code></pre>
+<blockquote>
+<p>For the byte iterator, <code>skip</code> and <code>limit</code> count individual bytes. The <code>skip</code> value is folded into the start offset at build time, so skipped bytes are never read from disk</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="chunks"><a class="header" href="#chunks">Chunks</a></h1>
+<p><code>ChunkIterator</code> reads a file in fixed-size byte blocks. Each chunk is exactly <code>size</code> bytes, except the last one, which may be shorter</p>
+<p>In Rust, each item is a <code>Result&lt;Vec&lt;u8&gt;&gt;</code>. In Python, each item is a <code>bytes</code> object</p>
+<h2 id="basic-usage-2"><a class="header" href="#basic-usage-2">Basic Usage</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let chunks: Vec&lt;Vec&lt;u8&gt;&gt; = reader.chunks("data.bin")
+    .size(7)
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+chunks = list(reader.chunks("data.bin", chunk_size=7))
+</code></pre>
+<p>For a 26-byte file (<code>abcdefghijklmnopqrstuvwxyz</code>) with a chunk size of 7, the iterator yields four chunks: <code>abcdefg</code>, <code>hijklmn</code>, <code>opqrstu</code>, and <code>vwxyz</code>. The last chunk is only 5 bytes</p>
+<h2 id="options-1"><a class="header" href="#options-1">Options</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Option</th><th style="text-align: left">Rust Builder Method</th><th style="text-align: left">Python Keyword</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Chunk size</td><td style="text-align: left"><code>size(7)</code></td><td style="text-align: left"><code>chunk_size=7</code></td></tr>
+<tr><td style="text-align: left">Drop partial</td><td style="text-align: left"><code>drop_partial(true)</code></td><td style="text-align: left"><code>drop_partial=True</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="chunk-size"><a class="header" href="#chunk-size">Chunk Size</a></h2>
+<p>The default chunk size is 1024 bytes. You set a custom size with <code>size()</code> in Rust or <code>chunk_size=</code> in Python</p>
+<h2 id="dropping-partial-chunks"><a class="header" href="#dropping-partial-chunks">Dropping Partial Chunks</a></h2>
+<p>When <code>drop_partial</code> is enabled, the iterator discards the final chunk if it is shorter than the requested size</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+
+// All chunks, including a shorter last one
+let all: Vec&lt;Vec&lt;u8&gt;&gt; = reader.chunks("data.bin")
+    .size(7)
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;
+// 4 chunks: 7, 7, 7, 5 bytes
+
+// Only full-sized chunks
+let full: Vec&lt;Vec&lt;u8&gt;&gt; = reader.chunks("data.bin")
+    .size(7)
+    .drop_partial(true)
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;
+// 3 chunks: 7, 7, 7 bytes</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+
+all_chunks = list(reader.chunks("data.bin", chunk_size=7))
+# 4 chunks: 7, 7, 7, 5 bytes
+
+full_chunks = list(reader.chunks("data.bin", chunk_size=7, drop_partial=True))
+# 3 chunks: 7, 7, 7 bytes
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="segments"><a class="header" href="#segments">Segments</a></h1>
+<p><code>SegmentIterator</code> splits a file on a single-byte delimiter. It works with raw bytes and does not require the file to be valid UTF-8</p>
+<p>In Rust, each item is a <code>Result&lt;Vec&lt;u8&gt;&gt;</code>. In Python, each item is a <code>bytes</code> object. The default delimiter is <code>b','</code></p>
+<h2 id="basic-usage-3"><a class="header" href="#basic-usage-3">Basic Usage</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let segments: Vec&lt;Vec&lt;u8&gt;&gt; = reader.segments("data.bin")
+    .delimiter(b',')
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+segments = list(reader.segments("data.bin", delimiter=b","))
+</code></pre>
+<p>For the input <code>seg-0,,seg-2,</code> the iterator yields three segments: <code>seg-0</code>, <code>""</code>, and <code>seg-2</code>. A trailing delimiter does not produce an extra empty segment</p>
+<blockquote>
+<p>The delimiter must be a single byte. In Python, pass a one-byte <code>bytes</code> value such as <code>b","</code>. Multi-byte delimiters are not supported</p>
+</blockquote>
+<h2 id="options-2"><a class="header" href="#options-2">Options</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Option</th><th style="text-align: left">Rust Builder Method</th><th style="text-align: left">Python Keyword</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Delimiter</td><td style="text-align: left"><code>delimiter(b',')</code></td><td style="text-align: left"><code>delimiter=b","</code></td></tr>
+<tr><td style="text-align: left">Keep delimiter</td><td style="text-align: left"><code>keep(true)</code></td><td style="text-align: left"><code>keep_delimiter=True</code></td></tr>
+<tr><td style="text-align: left">Skip empty</td><td style="text-align: left"><code>skip_empty(true)</code></td><td style="text-align: left"><code>skip_empty=True</code></td></tr>
+<tr><td style="text-align: left">Align start</td><td style="text-align: left"><code>align(true)</code></td><td style="text-align: left"><code>align_start=True</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="skipping-empty-segments"><a class="header" href="#skipping-empty-segments">Skipping Empty Segments</a></h2>
+<p>When <code>skip_empty</code> is enabled, zero-length segments are not yielded. For the same input <code>seg-0,,seg-2,</code>, the iterator yields only <code>seg-0</code> and <code>seg-2</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let segments: Vec&lt;Vec&lt;u8&gt;&gt; = reader.segments("data.bin")
+    .delimiter(b',')
+    .skip_empty(true)
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;
+// ["seg-0", "seg-2"]</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+segments = list(reader.segments("data.bin", delimiter=b",", skip_empty=True))
+# [b"seg-0", b"seg-2"]
+</code></pre>
+<h2 id="keeping-the-delimiter"><a class="header" href="#keeping-the-delimiter">Keeping the Delimiter</a></h2>
+<p>When <code>keep</code> (Rust) or <code>keep_delimiter</code> (Python) is enabled, the delimiter byte is appended to each yielded segment. For the input <code>seg-0,,seg-2,</code>, the iterator yields <code>seg-0,</code>, <code>,</code>, and <code>seg-2,</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let segments: Vec&lt;Vec&lt;u8&gt;&gt; = reader.segments("data.bin")
+    .delimiter(b',')
+    .keep(true)
+    .build()?
+    .collect::&lt;preader::Result&lt;_&gt;&gt;()?;
+// ["seg-0,", ",", "seg-2,"]</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">segments = list(reader.segments("data.bin", delimiter=b",", keep_delimiter=True))
+# [b"seg-0,", b",", b"seg-2,"]
+</code></pre>
+<h2 id="alignment"><a class="header" href="#alignment">Alignment</a></h2>
+<p>When <code>align</code> (Rust) or <code>align_start</code> (Python) is enabled and <code>start</code> falls in the middle of a segment, the partial first segment is skipped and reading begins at the next complete segment. See <a href="#alignment-1">Alignment</a> for details</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="state-management"><a class="header" href="#state-management">State Management</a></h1>
+<p><code>preader</code>’s main feature is saving your read position and resuming later. This chapter covers how state works, from manual saves to autosave and file change detection</p>
+<p>A <strong>state</strong> captures everything needed to resume a read:</p>
+<ul>
+<li><strong>Name</strong>: A string identifier you choose (e.g. <code>"job-1"</code>) or one derived automatically from the file path</li>
+<li><strong>Position</strong>: The byte offset just past the last finished item</li>
+<li><strong>File Metadata</strong>: The tracked file’s path, size, modification time, and fingerprint</li>
+<li><strong>Timestamps</strong>: When the state was created and last updated</li>
+<li><strong>Checksum</strong>: A SHA-256 seal that detects tampering</li>
+</ul>
+<p>States are saved as JSON files in the configured <code>state_dir</code>. The file name is <code>&lt;name&gt;.state.json</code>, and a <code>/</code> in the name creates subdirectories</p>
+<blockquote>
+<p>When you call <code>save()</code>, the item you are currently processing is <strong>not</strong> included. On resume, that item will be read again. This way you never accidentally skip data</p>
+</blockquote>
+<p>The pages below walk through each part of the state lifecycle</p>
+<ul>
+<li>▶️ <a href="#saving-and-resuming">Saving and Resuming</a>: Manual saves, checkpoints, and the resume flow</li>
+<li>💾 <a href="#autosave">Autosave</a>: Periodic saves that protect against crashes</li>
+<li>🔒 <a href="#state-verification">State Verification</a>: How preader detects file changes before resuming</li>
+<li>🔄 <a href="#resync">Resync</a>: Updating a state after a file moved or grew</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="saving-and-resuming"><a class="header" href="#saving-and-resuming">Saving and Resuming</a></h1>
+<p>The <code>save()</code> method persists the current read position to disk and returns the saved <code>State</code>. The next time you open an iterator with the same state name, it resumes from where you left off</p>
+<h2 id="position-semantics"><a class="header" href="#position-semantics">Position Semantics</a></h2>
+<p>The <code>position</code> field counts <strong>finished</strong> items only. An item counts as finished when you request the next one. While you are processing an item, it is not yet reflected in <code>position</code></p>
+<h2 id="checkpoint-pattern"><a class="header" href="#checkpoint-pattern">Checkpoint Pattern</a></h2>
+<p>You can save at regular intervals to create checkpoints. If the program crashes between checkpoints, the last checkpoint is the resume point</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::PReader;
+
+let reader = PReader::default();
+let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut count = 0;
+
+while let Some(line) = lines.next() {
+    count += 1;
+
+    let line = line?;
+
+    println!("read {line}");
+
+    if count % 2 == 0 {
+        let state = lines.save()?;
+
+        println!("checkpoint at byte {}", state.position);
+    }
+
+    if count == 5 {
+        break;
+    }
+}
+
+// Second run, resumes from the last checkpoint, not from line 5
+for line in reader.lines("data.bin").state("job-1").build()? {
+    println!("resumed: {}", line?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import PReader
+
+reader = PReader()
+first = reader.lines("data.bin", state="job-1")
+
+for count, line in enumerate(first, start=1):
+    print(f"read {line}")
+
+    if count % 2 == 0:
+        state = first.save()
+        print(f"checkpoint at byte {state.position}")
+
+    if count == 5:
+        break
+
+# Second run, resumes from the last checkpoint
+for line in reader.lines("data.bin", state="job-1"):
+    print(f"resumed: {line}")
+</code></pre>
+<p>Checkpoints are saved after lines 2 and 4. The first run stops at line 5 without saving. The second run resumes from the line 4 checkpoint, re-reads line 4, and continues with line 5</p>
+<h2 id="state-sources"><a class="header" href="#state-sources">State Sources</a></h2>
+<p>There are several ways to supply a state when creating an iterator:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Source</th><th style="text-align: left">Rust</th><th style="text-align: left">Python</th><th style="text-align: left">Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Named</td><td style="text-align: left"><code>.state("job-1")</code></td><td style="text-align: left"><code>state="job-1"</code></td><td style="text-align: left">Loads the saved state by name, or starts fresh if none exists</td></tr>
+<tr><td style="text-align: left">Auto</td><td style="text-align: left">omit <code>.state()</code></td><td style="text-align: left"><code>state=None</code> (default)</td><td style="text-align: left">Derives a name from the SHA-256 hash of the file’s canonical path</td></tr>
+<tr><td style="text-align: left">Existing</td><td style="text-align: left"><code>.state(state)</code></td><td style="text-align: left"><code>state=state</code></td><td style="text-align: left">Resumes from the position in the given <code>State</code> object</td></tr>
+</tbody>
+</table>
+</div>
+<p>By default (<code>auto_load_state = false</code>), the auto-named state is <strong>not</strong> loaded on the next run, so the iterator starts from byte 0. Set <code>auto_load_state</code> to <code>true</code> to resume from it automatically</p>
+<h2 id="atomic-writes"><a class="header" href="#atomic-writes">Atomic Writes</a></h2>
+<p>State files are written atomically: <code>preader</code> writes to a temporary file first, syncs it to disk, and then renames it over the target path. You never see a half-written state file, even if the program crashes mid-save</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="autosave"><a class="header" href="#autosave">Autosave</a></h1>
+<p>Autosave periodically saves your read position without explicit <code>save()</code> calls. Turn it on in <code>Config</code> to protect against crashes and interruptions</p>
+<h2 id="enabling-autosave"><a class="header" href="#enabling-autosave">Enabling Autosave</a></h2>
+<p>Set <code>auto_save_state</code> to <code>true</code>. You can adjust <code>auto_save_state_bytes</code> to control how often saves happen (default: every 100 MiB). Set <code>auto_load_state</code> to <code>true</code> to resume auto-named states on the next run</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use std::num::NonZeroU64;
+use preader::{Config, PReader};
+
+let config = Config {
+    state_dir: "/tmp/states".into(),
+    auto_save_state: true,
+    auto_save_state_bytes: NonZeroU64::new(1024).unwrap(),
+    auto_load_state: true,
+    ..Config::default()
+};
+let reader = PReader::from(config);
+
+// First run, read 300 lines, autosave happens automatically
+let count = reader.lines("data.bin").build()?.take(300).count();
+
+// Second run, resumes from the last autosave
+let mut resumed = reader.lines("data.bin").build()?;
+println!("resumes at {:.1}%", resumed.percent());</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from itertools import islice
+from preader import Config, PReader
+
+config = Config(
+    state_dir="/tmp/states",
+    auto_save_state=True,
+    auto_save_state_bytes=1024,
+    auto_load_state=True,
+)
+
+reader = PReader(config=config)
+first = reader.lines("data.bin")
+
+list(islice(first, 300))
+del first  # triggers autosave on drop
+
+resumed = reader.lines("data.bin")
+print(f"resumes at {resumed.percent():.1f}%")
+</code></pre>
+<h2 id="when-autosave-triggers"><a class="header" href="#when-autosave-triggers">When Autosave Triggers</a></h2>
+<p>Autosave fires at the following points during an iterator’s lifetime:</p>
+<ol>
+<li><strong>Threshold</strong>: When the number of bytes read since the last save crosses a multiple of <code>auto_save_state_bytes</code></li>
+<li><strong>Finalize</strong>: When the iterator is fully consumed</li>
+<li><strong>Drop</strong>: When the iterator goes out of scope or is explicitly deleted</li>
+</ol>
+<p>At each trigger, <code>preader</code> checks whether any progress was made since the last save and skips the write if nothing changed</p>
+<h2 id="failure-behavior"><a class="header" href="#failure-behavior">Failure Behavior</a></h2>
+<blockquote>
+<p>If an autosave fails during iteration, the error is returned as <code>Err(...)</code> in Rust or raised as an exception in Python, and the iterator stops. If the failure happens during drop, the error is printed to stderr as <code>"preader: save failed: ..."</code></p>
+</blockquote>
+<h2 id="auto-load-behavior"><a class="header" href="#auto-load-behavior">Auto-Load Behavior</a></h2>
+<blockquote>
+<p><code>auto_load_state</code> only affects auto-named states (when <code>state</code> is <code>None</code> or omitted). Named states like <code>state="job-1"</code> are always loaded if they exist, regardless of this setting</p>
+</blockquote>
+<p>When <code>auto_load_state</code> is <code>false</code> (the default), omitting the state name always starts a fresh read even if an auto-named state exists on disk</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="state-verification"><a class="header" href="#state-verification">State Verification</a></h1>
+<p>When <code>verify_state</code> is <code>true</code> (the default), <code>preader</code> checks the file against the saved state before resuming. This catches file changes that happened between runs</p>
+<h2 id="what-is-checked"><a class="header" href="#what-is-checked">What Is Checked</a></h2>
+<p>Verification runs the following checks in order:</p>
+<ol>
+<li><strong>Checksum</strong>: The state file’s internal SHA-256 seal. Detects manual edits to the JSON file</li>
+<li><strong>File Existence</strong>: The tracked file must still be on disk</li>
+<li><strong>Fingerprint</strong>: SHA-256 of the first 4096 bytes of the tracked file. Detects content replacement</li>
+<li><strong>File Size</strong>: Must match the size recorded when the state was last saved</li>
+<li><strong>Modification Time</strong>: Must match the recorded mtime</li>
+</ol>
+<blockquote>
+<p><strong>File Path</strong> is checked separately. If the state tracks a different file than the one you are opening, <code>preader</code> raises <code>Mismatch::Path</code> regardless of the <code>verify_state</code> setting. If the state file was edited and its internal checksum no longer matches, <code>Mismatch::Checksum</code> takes priority</p>
+</blockquote>
+<p>Each check failure produces a specific error:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Check</th><th style="text-align: left">Rust Variant</th><th style="text-align: left">Python Exception</th><th style="text-align: left">Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">File path</td><td style="text-align: left"><code>Mismatch::Path</code></td><td style="text-align: left"><code>StateOutdatedError</code></td><td style="text-align: left">State tracks a different file (always checked)</td></tr>
+<tr><td style="text-align: left">Checksum</td><td style="text-align: left"><code>Mismatch::Checksum</code></td><td style="text-align: left"><code>StateCorruptError</code></td><td style="text-align: left">State file was edited outside preader</td></tr>
+<tr><td style="text-align: left">File missing</td><td style="text-align: left"><code>Mismatch::Missing</code></td><td style="text-align: left"><code>StateOutdatedError</code></td><td style="text-align: left">File was deleted</td></tr>
+<tr><td style="text-align: left">Fingerprint</td><td style="text-align: left"><code>Mismatch::Identity</code></td><td style="text-align: left"><code>StateMismatchError</code></td><td style="text-align: left">File content was replaced</td></tr>
+<tr><td style="text-align: left">File size</td><td style="text-align: left"><code>Mismatch::Size</code></td><td style="text-align: left"><code>StateOutdatedError</code></td><td style="text-align: left">File grew or shrank</td></tr>
+<tr><td style="text-align: left">Modification time</td><td style="text-align: left"><code>Mismatch::Mtime</code></td><td style="text-align: left"><code>StateOutdatedError</code></td><td style="text-align: left">File was touched</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p>The fingerprint is the SHA-256 hash of the first 4096 bytes of the file. It detects content replacement even when the file size and modification time happen to be unchanged</p>
+</blockquote>
+<h2 id="disabling-verification"><a class="header" href="#disabling-verification">Disabling Verification</a></h2>
+<p>Set <code>verify_state</code> to <code>false</code> in your config to skip file metadata checks:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::Config;
+
+let config = Config {
+    verify_state: false,
+    ..Config::default()
+};</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import Config
+
+config = Config(verify_state=False)
+</code></pre>
+<p>When verification is off, only the file path is checked. Checksum, size, mtime, and fingerprint checks are skipped entirely</p>
+<blockquote>
+<p>With <code>verify_state</code> set to <code>false</code>, file modifications go undetected. Use this only when you know the file has not changed and want to skip the fingerprint read</p>
+</blockquote>
+<h2 id="additional-integrity-checks"><a class="header" href="#additional-integrity-checks">Additional Integrity Checks</a></h2>
+<p>One more mismatch type can occur regardless of the <code>verify_state</code> setting:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Rust Variant</th><th style="text-align: left">Python Exception</th><th style="text-align: left">Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>Mismatch::Stale</code></td><td style="text-align: left"><code>StateConflictError</code></td><td style="text-align: left">Another process or iterator saved to the same state file since you last loaded it</td></tr>
+</tbody>
+</table>
+</div>
+<p>When <code>verify_state</code> is <code>true</code>, passing a <code>State</code> object that has unsaved modifications raises <code>Mismatch::Unsealed</code> (<code>StateMismatchError</code> in Python)</p>
+<p>These protect against concurrent access (two writers to the same state) and programming errors (using a modified <code>State</code> object)</p>
+<p>See <a href="#recovery-patterns">Recovery Patterns</a> for how to handle each of these errors</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="resync"><a class="header" href="#resync">Resync</a></h1>
+<p>When a file moves, grows, or is otherwise modified, the saved state becomes outdated and opening an iterator fails with a mismatch error. <code>resync</code> updates the state’s file metadata to match the current file, so you can continue reading</p>
+<h2 id="the-resync-pattern"><a class="header" href="#the-resync-pattern">The Resync Pattern</a></h2>
+<p>The standard approach is to catch the mismatch error, resync, and retry:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::{Error, LineIterator, Mismatch, PReader};
+
+fn resume(reader: &amp;PReader, file: &amp;std::path::Path) -&gt; preader::Result&lt;LineIterator&gt; {
+    match reader.lines(file).state("job-1").build() {
+        Err(error @ Error::Mismatch {
+            kind: Mismatch::Path | Mismatch::Size | Mismatch::Mtime | Mismatch::Missing,
+            ..
+        }) =&gt; {
+            eprintln!("{error}, resyncing");
+            reader.states().resync("job-1", file)?;
+            reader.lines(file).state("job-1").build()
+        }
+        result =&gt; result,
+    }
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import LineIterator, PReader, StateOutdatedError
+
+
+def resume(reader: PReader, file) -&gt; LineIterator:
+    try:
+        return reader.lines(file, state="job-1")
+    except StateOutdatedError as error:
+        print(f"{error}, resyncing")
+        reader.states.resync(error.name, file)
+        return reader.lines(file, state="job-1")
+</code></pre>
+<p>In Rust, you match on the specific <code>Mismatch</code> variants that indicate a recoverable change. In Python, the same variants are grouped under <code>StateOutdatedError</code></p>
+<h2 id="what-resync-does"><a class="header" href="#what-resync-does">What Resync Does</a></h2>
+<p><code>resync(name, file)</code> updates the saved state’s file metadata:</p>
+<ul>
+<li><strong>Path</strong> is set to the canonical path of the new file</li>
+<li><strong>Size</strong> is updated to the current file size</li>
+<li><strong>Mtime</strong> is updated to the current modification time</li>
+<li><strong>Fingerprint</strong> is recomputed from the first 4096 bytes</li>
+</ul>
+<p>The read <strong>position</strong> is clamped to the new file size. If the file shrank below the saved position, the position is set to the new end of file</p>
+<blockquote>
+<p><code>resync</code> only updates the file metadata in the saved state. It does not re-read or revalidate file content beyond the first 4096 bytes used for the fingerprint</p>
+</blockquote>
+<h2 id="complete-example"><a class="header" href="#complete-example">Complete Example</a></h2>
+<p>This example reads a file, saves state, moves the file, resyncs, appends data, and reads again:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use std::io::Write;
+use preader::PReader;
+
+let file = std::path::PathBuf::from("data.bin");
+let moved = std::path::PathBuf::from("moved.bin");
+
+std::fs::write(&amp;file, "line-0\nline-1\n")?;
+
+let reader = PReader::default();
+
+// Read all lines and save
+let mut lines = reader.lines(&amp;file).state("job-1").build()?;
+
+for line in lines.by_ref() {
+    println!("read {}", line?);
+}
+
+lines.save()?;
+
+// Move the file
+std::fs::rename(&amp;file, &amp;moved)?;
+
+// Resume after the move, triggers resync
+let lines = resume(&amp;reader, &amp;moved)?;
+println!("resumes at {:.1}% after the file moved", lines.percent());
+
+// Append new data
+std::fs::OpenOptions::new()
+    .append(true)
+    .open(&amp;moved)?
+    .write_all(b"line-2\nline-3\n")?;
+
+// Resume after the file grew, triggers resync again
+for line in resume(&amp;reader, &amp;moved)? {
+    println!("read {} after the file grew", line?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from pathlib import Path
+from preader import PReader
+
+file = Path("data.bin")
+moved = Path("moved.bin")
+
+file.write_text("line-0\nline-1\n")
+
+reader = PReader()
+
+# Read all lines and save
+lines = reader.lines(file, state="job-1")
+
+for line in lines:
+    print(f"read {line}")
+
+lines.save()
+# Move the file
+file.rename(moved)
+
+# Resume after the move
+lines = resume(reader, moved)
+print(f"resumes at {lines.percent():.1f}% after the file moved")
+
+# Append new data
+with moved.open("ab") as f:
+    f.write(b"line-2\nline-3\n")
+
+# Resume after the file grew
+for line in resume(reader, moved):
+    print(f"read {line} after the file grew")
+</code></pre>
+<p>The first resync updates the path to the new location. The second updates the file size and mtime after the append, and reading continues from where it left off</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="state-registry"><a class="header" href="#state-registry">State Registry</a></h1>
+<p>The state registry is the interface for managing saved states on disk. You access it through <code>reader.states()</code> in Rust or <code>reader.states</code> in Python</p>
+<p>The registry operates on the <code>state_dir</code> configured in <code>Config</code>. Every method that accepts a name validates it against the <a href="#state-names">state name rules</a> before touching the file system</p>
+<p>The pages below cover the registry API from basic lookups to bulk operations</p>
+<ul>
+<li>📖 <a href="#basics">Basics</a>: Load, find, check existence, list, and count saved states</li>
+<li>🔍 <a href="#search">Search</a>: Filter states by regex pattern, auto-generated names, and file paths</li>
+<li>📁 <a href="#management">Management</a>: Delete, clear, and resync states</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="basics"><a class="header" href="#basics">Basics</a></h1>
+<p>You access the state registry through <code>reader.states()</code> in Rust or <code>reader.states</code> in Python. From there you can load, find, list, and count saved states</p>
+<h2 id="loading-a-state"><a class="header" href="#loading-a-state">Loading a State</a></h2>
+<p><code>load</code> reads a state file from disk and returns the <code>State</code>. When <code>verify_state</code> is <code>true</code> (the default), it also verifies the state file’s internal checksum and checks the tracked file’s size, mtime, and fingerprint. It raises an error if the state does not exist</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let state = reader.states().load("job-1")?;
+println!("position: {}", state.position);</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">state = reader.states.load("job-1")
+# or equivalently:
+state = reader.states["job-1"]
+print(f"position: {state.position}")
+</code></pre>
+<blockquote>
+<p><code>load</code> raises <code>Error::NotFound</code> in Rust and <code>KeyError</code> in Python when the state does not exist</p>
+</blockquote>
+<h2 id="finding-a-state"><a class="header" href="#finding-a-state">Finding a State</a></h2>
+<p><code>find</code> works like <code>load</code> but returns <code>None</code> instead of raising an error. Unlike <code>load</code>, it catches all errors (not just missing states), so a corrupt or unreadable state file also returns <code>None</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">if let Some(state) = reader.states().find("job-1") {
+    println!("found at byte {}", state.position);
+} else {
+    println!("no saved state");
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">state = reader.states.find("job-1")
+
+if state is not None:
+    print(f"found at byte {state.position}")
+else:
+    print("no saved state")
+</code></pre>
+<h2 id="checking-existence"><a class="header" href="#checking-existence">Checking Existence</a></h2>
+<p><code>exists</code> returns a boolean indicating whether a state file is present on disk. It does not parse the file; it only checks that the path exists</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">if reader.states().exists("job-1") {
+    println!("state exists");
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">if "job-1" in reader.states:
+    print("state exists")
+</code></pre>
+<h2 id="listing-states"><a class="header" href="#listing-states">Listing States</a></h2>
+<p><code>names</code> returns a <code>StateIterator</code> that yields the name of every saved state</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">for name in reader.states().names()? {
+    println!("{}", name?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">for name in reader.states:
+    print(name)
+</code></pre>
+<h2 id="counting-states"><a class="header" href="#counting-states">Counting States</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let count = reader.states().count()?;
+println!("{count} saved states");</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">print(f"{len(reader.states)} saved states")
+</code></pre>
+<h2 id="loading-all-states"><a class="header" href="#loading-all-states">Loading All States</a></h2>
+<p><code>all</code> loads every saved state at once</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let states = reader.states().all()?;
+
+for state in &amp;states {
+    println!("{}: {} bytes", state.name, state.position);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">for state in reader.states.all():
+    print(f"{state.name}: {state.position} bytes")
+</code></pre>
+<h2 id="python-dunder-protocols"><a class="header" href="#python-dunder-protocols">Python Dunder Protocols</a></h2>
+<p>In Python, the <code>StateRegistry</code> supports standard container protocols:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Operation</th><th style="text-align: left">Python Syntax</th><th style="text-align: left">Equivalent Method</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Load</td><td style="text-align: left"><code>registry["name"]</code></td><td style="text-align: left"><code>registry.load("name")</code></td></tr>
+<tr><td style="text-align: left">Check existence</td><td style="text-align: left"><code>"name" in registry</code></td><td style="text-align: left"><code>registry.exists("name")</code></td></tr>
+<tr><td style="text-align: left">Delete</td><td style="text-align: left"><code>del registry["name"]</code></td><td style="text-align: left"><code>registry.delete("name")</code></td></tr>
+<tr><td style="text-align: left">Count</td><td style="text-align: left"><code>len(registry)</code></td><td style="text-align: left"><code>registry.count()</code> (Rust only)</td></tr>
+<tr><td style="text-align: left">Iterate</td><td style="text-align: left"><code>for name in registry</code></td><td style="text-align: left"><code>registry.names()</code></td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="search"><a class="header" href="#search">Search</a></h1>
+<p>The registry can filter states by pattern and look up state file paths</p>
+<h2 id="searching-by-pattern"><a class="header" href="#searching-by-pattern">Searching by Pattern</a></h2>
+<p><code>search</code> returns a <code>StateIterator</code> that yields only the names of states that match a regular expression</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">// Find all states starting with "batch-"
+for name in reader.states().search("^batch-")? {
+    println!("{}", name?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">for name in reader.states.search("^batch-"):
+    print(name)
+</code></pre>
+<blockquote>
+<p>The <code>search</code> pattern is a regular expression, not a glob. Use <code>"^batch-"</code> to match names starting with “batch-”, not <code>"batch-*"</code></p>
+</blockquote>
+<h2 id="auto-generated-names"><a class="header" href="#auto-generated-names">Auto-Generated Names</a></h2>
+<p>When you create an iterator without specifying a state name (or with <code>state=None</code> in Python), preader auto-generates a name from the SHA-256 hash of the file’s canonical path. You can look up what that name would be with <code>autoname</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let name = reader.states().autoname(&amp;file);
+println!("auto-name for data.bin: {name}");</code></pre>
+<blockquote>
+<p><code>autoname</code> is available in Rust only. In Python, the auto-name is computed internally when <code>state</code> is <code>None</code></p>
+</blockquote>
+<h2 id="state-file-path"><a class="header" href="#state-file-path">State File Path</a></h2>
+<p><code>path</code> returns the filesystem path where a state file would be stored. It does not check whether the file actually exists</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let path = reader.states().path("job-1")?;
+println!("state file: {}", path.display());</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">path = reader.states.path("job-1")
+print(f"state file: {path}")
+</code></pre>
+<p>You can use this for debugging or to inspect the raw state JSON on disk</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="management"><a class="header" href="#management">Management</a></h1>
+<p>The registry can delete individual states, clear all states, and resync a state after a file change</p>
+<h2 id="deleting-a-state"><a class="header" href="#deleting-a-state">Deleting a State</a></h2>
+<p><code>delete</code> removes a single state file from disk</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">reader.states().delete("job-1")?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">reader.states.delete("job-1")
+# or:
+del reader.states["job-1"]
+</code></pre>
+<blockquote>
+<p><code>delete</code> raises <code>Error::NotFound</code> in Rust and <code>KeyError</code> in Python when the state does not exist</p>
+</blockquote>
+<h2 id="clearing-all-states"><a class="header" href="#clearing-all-states">Clearing All States</a></h2>
+<p><code>clear</code> removes every state file in the <code>state_dir</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">reader.states().clear()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">reader.states.clear()
+</code></pre>
+<blockquote>
+<p><code>clear()</code> removes every state file in the <code>state_dir</code>. Use it with caution, there is no undo</p>
+</blockquote>
+<h2 id="resyncing-a-state"><a class="header" href="#resyncing-a-state">Resyncing a State</a></h2>
+<p><code>resync</code> updates a saved state’s file metadata to match the current file on disk. Use it after a file moves, grows, or is otherwise modified. The read position is clamped to the new file size so it never points past the end</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">reader.states().resync("job-1", &amp;new_path)?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">reader.states.resync("job-1", new_path)
+</code></pre>
+<p>See <a href="#resync">Resync</a> for the full catch-resync-retry pattern</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="windowing"><a class="header" href="#windowing">Windowing</a></h1>
+<p>Windowing lets you control which portion of a file an iterator reads. You can set a byte range, skip a number of items, limit how many items to yield, or align the start to an item boundary</p>
+<p>In Rust, these options are set through builder methods:</p>
+<pre><code class="language-rust ignore">reader.lines("data.bin")
+    .start(100)
+    .end(500)
+    .skip(2)
+    .limit(10)
+    .build()?;</code></pre>
+<p>In Python, you pass an <code>IteratorOptions</code> object:</p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(start=100, end=500, skip=2, limit=10)
+
+reader.lines("data.bin", options=options)
+</code></pre>
+<p>When you use multiple windowing options together, they are applied in this order:</p>
+<ol>
+<li><strong>Byte range</strong> (<code>start</code>, <code>end</code>) restricts the file region</li>
+<li><strong>Alignment</strong> (<code>align</code> / <code>align_start</code>) skips the partial first item at <code>start</code></li>
+<li><strong>Skip</strong> discards the first N complete items within the range</li>
+<li><strong>Limit</strong> caps how many items are yielded after skipping</li>
+</ol>
+<p>This means <code>skip</code> and <code>limit</code> operate within the byte range, not across the entire file</p>
+<pre><code class="language-rust ignore">// Read bytes 100-500, skip the first 2 lines in that range, yield at most 10
+reader.lines("data.bin")
+    .start(100)
+    .end(500)
+    .align(true)
+    .skip(2)
+    .limit(10)
+    .build()?;</code></pre>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(start=100, end=500, skip=2, limit=10)
+
+reader.lines("data.bin", align_start=True, options=options)
+</code></pre>
+<p>The following pages explain each option and how they interact</p>
+<ul>
+<li>↔️ <a href="#byte-range">Byte Range</a>: <code>start</code> and <code>end</code> byte offsets</li>
+<li>🔢 <a href="#pagination">Pagination</a>: <code>skip</code> and <code>limit</code> for item-level control</li>
+<li>📏 <a href="#alignment-1">Alignment</a>: Handling a start offset that falls mid-item</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="byte-range"><a class="header" href="#byte-range">Byte Range</a></h1>
+<p>The <code>start</code> and <code>end</code> options define a byte range within the file. Only items that begin within this range are yielded</p>
+<h2 id="start"><a class="header" href="#start"><code>start</code></a></h2>
+<p>The byte offset where reading begins. Default: <code>0</code></p>
+<p>When resuming from a saved state, if <code>start</code> is beyond the saved position, the position moves forward to <code>start</code>. If the saved position is already past <code>start</code>, the saved position wins</p>
+<h2 id="end"><a class="header" href="#end"><code>end</code></a></h2>
+<p>The byte offset at which no new item starts. For line and segment iterators, an item that begins before <code>end</code> is yielded in full even if it extends past <code>end</code>. For chunk iterators, the last chunk is truncated to fit within the remaining range. Default: <code>u64::MAX</code> (no limit)</p>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+    .start(100)
+    .end(500)
+    .build()?;
+
+for line in lines {
+    println!("{}", line?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(start=100, end=500)
+
+for line in reader.lines("data.bin", options=options):
+    print(line)
+</code></pre>
+<blockquote>
+<p>Setting <code>start</code> greater than <code>end</code> raises an <code>InvalidRange</code> error in Rust and a <code>ValueError</code> in Python</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="pagination"><a class="header" href="#pagination">Pagination</a></h1>
+<p>The <code>skip</code> and <code>limit</code> options control how many items the iterator yields, independent of byte offsets</p>
+<h2 id="skip"><a class="header" href="#skip"><code>skip</code></a></h2>
+<p>The number of items to skip before yielding the first result. Default: <code>0</code></p>
+<p>How skipping works depends on the iterator type:</p>
+<ul>
+<li><strong>Bytes and chunks:</strong> <code>skip</code> is folded into the start offset as pure arithmetic. No data is read and discarded</li>
+<li><strong>Lines and segments:</strong> skipped items are read and discarded at runtime, because their byte length is not known in advance</li>
+</ul>
+<h2 id="limit"><a class="header" href="#limit"><code>limit</code></a></h2>
+<p>The maximum number of items to yield. Default: <code>u64::MAX</code> (no limit). Once the limit is reached, the iterator stops</p>
+<h2 id="examples-1"><a class="header" href="#examples-1">Examples</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">// Skip the first 10 lines, then read the next 5
+let lines = reader.lines("data.bin")
+    .skip(10)
+    .limit(5)
+    .build()?;
+
+for line in lines {
+    println!("{}", line?);
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(skip=10, limit=5)
+
+for line in reader.lines("data.bin", options=options):
+    print(line)
+</code></pre>
+<p>You can combine <code>skip</code> and <code>limit</code> with <code>start</code> and <code>end</code>. The byte range is applied first, then <code>skip</code> and <code>limit</code> operate within that range</p>
+<blockquote>
+<p>For line iterators, skipped content is <strong>not</strong> UTF-8 validated. Only yielded items go through validation</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="alignment-1"><a class="header" href="#alignment-1">Alignment</a></h1>
+<p>When <code>start</code> falls in the middle of a line or segment, the <code>align</code> option (called <code>align_start</code> in Python) skips the partial first item and begins reading at the next complete item</p>
+<h2 id="without-alignment"><a class="header" href="#without-alignment">Without Alignment</a></h2>
+<p>A line iterator starting at byte 4 in <code>"hello\nworld\n"</code> yields <code>"o"</code> (the tail of <code>"hello"</code>) followed by <code>"world"</code>. The first yielded item is a fragment</p>
+<h2 id="with-alignment"><a class="header" href="#with-alignment">With Alignment</a></h2>
+<p>The same iterator with alignment enabled skips the partial <code>"o\n"</code> and yields only <code>"world"</code>, a complete line</p>
+<h2 id="examples-2"><a class="header" href="#examples-2">Examples</a></h2>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+    .start(4)
+    .align(true)
+    .build()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import IteratorOptions
+
+options = IteratorOptions(start=4)
+lines = reader.lines("data.bin", align_start=True, options=options)
+</code></pre>
+<p>The same option is available on the segment iterator:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let segments = reader.segments("data.bin")
+    .start(10)
+    .delimiter(b',')
+    .align(true)
+    .build()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">options = IteratorOptions(start=10)
+segments = reader.segments(
+    "data.bin", delimiter=b",", align_start=True, options=options
+)
+</code></pre>
+<blockquote>
+<p>Alignment applies only to line and segment iterators. Byte and chunk iterators do not have item boundaries to align to</p>
+</blockquote>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Option</th><th style="text-align: left">Rust Builder Method</th><th style="text-align: left">Python Keyword</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Align start</td><td style="text-align: left"><code>align(true)</code></td><td style="text-align: left"><code>align_start=True</code></td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="error-handling"><a class="header" href="#error-handling">Error Handling</a></h1>
+<p><code>preader</code> uses a single <code>Error</code> enum in Rust and a small exception hierarchy in Python. Both report the same conditions through each language’s idiomatic error mechanism: <code>Result&lt;T, Error&gt;</code> in Rust and raised exceptions in Python</p>
+<p>Most errors you will encounter in practice fall into two categories: <strong>state mismatches</strong> (the file changed since you saved your position) and <strong>I/O errors</strong> (permissions, missing files). State mismatches are recoverable with a resync or a fresh start; I/O errors are usually environmental</p>
+<p>Every exception in Python carries a <code>name</code> property with the state name involved, so you can decide what to do per state</p>
+<p>The pages below cover every error variant, how they map across languages, and the standard recovery patterns</p>
+<ul>
+<li>⚠️ <a href="#error-types">Error Types</a>: Every error variant and exception class, with the Rust-to-Python mapping</li>
+<li>🛠️ <a href="#recovery-patterns">Recovery Patterns</a>: How to handle outdated, corrupt, and mismatched states</li>
+<li>🏷️ <a href="#state-names">State Names</a>: Validation rules for state names and what triggers a name error</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="error-types"><a class="header" href="#error-types">Error Types</a></h1>
+<h2 id="rust-2"><a class="header" href="#rust-2">Rust</a></h2>
+<p>All errors are variants of the <code>Error</code> enum. Functions return <code>preader::Result&lt;T&gt;</code>, which is an alias for <code>std::result::Result&lt;T, Error&gt;</code></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Variant</th><th style="text-align: left">Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>Error::Io(e)</code></td><td style="text-align: left">An I/O error from the operating system</td></tr>
+<tr><td style="text-align: left"><code>Error::Serde(e)</code></td><td style="text-align: left">Failed to parse or serialize a state file</td></tr>
+<tr><td style="text-align: left"><code>Error::Regex(e)</code></td><td style="text-align: left">Invalid regex pattern in <code>search()</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Utf8(e)</code></td><td style="text-align: left">A line contained invalid UTF-8</td></tr>
+<tr><td style="text-align: left"><code>Error::Name(NameError)</code></td><td style="text-align: left">A state name violates the <a href="#state-names">naming rules</a></td></tr>
+<tr><td style="text-align: left"><code>Error::Mismatch { name, kind }</code></td><td style="text-align: left">File or state metadata does not match</td></tr>
+<tr><td style="text-align: left"><code>Error::Corrupt { name, error }</code></td><td style="text-align: left">A state file is damaged or was edited</td></tr>
+<tr><td style="text-align: left"><code>Error::Alias { name }</code></td><td style="text-align: left">A part of the state name is a symlink, case alias, or Unicode alias</td></tr>
+<tr><td style="text-align: left"><code>Error::NotFound(name)</code></td><td style="text-align: left">No saved state with that name</td></tr>
+<tr><td style="text-align: left"><code>Error::InvalidRange</code></td><td style="text-align: left"><code>start</code> is greater than <code>end</code></td></tr>
+<tr><td style="text-align: left"><code>Error::InvalidMtime</code></td><td style="text-align: left">The file’s modification time cannot be represented as a UTC datetime</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="mismatch-variants"><a class="header" href="#mismatch-variants">Mismatch Variants</a></h3>
+<p>The <code>Mismatch</code> enum describes what specifically does not match:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Variant</th><th style="text-align: left">Meaning</th><th style="text-align: left">Hint In Error Message</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>Mismatch::Path</code></td><td style="text-align: left">File path changed</td><td style="text-align: left">“(resync the state if the file moved)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Size</code></td><td style="text-align: left">File size changed</td><td style="text-align: left">“(resync the state if this is expected)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Mtime</code></td><td style="text-align: left">Modification time changed</td><td style="text-align: left">“(resync the state if this is expected)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Missing</code></td><td style="text-align: left">Tracked file no longer exists</td><td style="text-align: left">“(resync the state if the file moved)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Identity</code></td><td style="text-align: left">First bytes don’t match fingerprint</td><td style="text-align: left">“(start over under a new state)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Checksum</code></td><td style="text-align: left">State file was modified outside preader</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Unsealed</code></td><td style="text-align: left">State object has unsaved changes</td><td style="text-align: left">“(pass the state returned by save())”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Stale</code></td><td style="text-align: left">State was saved elsewhere since last load</td><td style="text-align: left">“(open a new iterator to continue)”</td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Name</code></td><td style="text-align: left">State file belongs to a different name</td><td style="text-align: left"></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="nameerror-variants"><a class="header" href="#nameerror-variants">NameError Variants</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Variant</th><th style="text-align: left">Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>NameError::Empty</code></td><td style="text-align: left">The name is an empty string</td></tr>
+<tr><td style="text-align: left"><code>NameError::Escapes</code></td><td style="text-align: left">The name starts with <code>/</code> or contains <code>..</code></td></tr>
+<tr><td style="text-align: left"><code>NameError::Invalid</code></td><td style="text-align: left">The name is too long, uses bad characters, or is a Windows device name</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="python-2"><a class="header" href="#python-2">Python</a></h2>
+<p>Python Exceptions form a hierarchy:</p>
+<pre><code class="language-text">Exception
+  └── StateError
+        ├── StateMismatchError
+        │     └── StateOutdatedError
+        ├── StateCorruptError
+        └── StateConflictError
+</code></pre>
+<p>All exception classes have a <code>name</code> property that holds the state name involved</p>
+<h3 id="rust-to-python-mapping"><a class="header" href="#rust-to-python-mapping">Rust to Python Mapping</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Rust Error</th><th style="text-align: left">Python Exception</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>Error::Io</code></td><td style="text-align: left"><code>OSError</code> (or a subclass like <code>PermissionError</code>)</td></tr>
+<tr><td style="text-align: left"><code>Error::NotFound</code></td><td style="text-align: left"><code>KeyError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Alias</code></td><td style="text-align: left"><code>StateError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Corrupt</code></td><td style="text-align: left"><code>StateCorruptError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Path</code></td><td style="text-align: left"><code>StateOutdatedError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Size</code></td><td style="text-align: left"><code>StateOutdatedError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Mtime</code></td><td style="text-align: left"><code>StateOutdatedError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Missing</code></td><td style="text-align: left"><code>StateOutdatedError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Checksum</code></td><td style="text-align: left"><code>StateCorruptError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Name</code></td><td style="text-align: left"><code>StateCorruptError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Identity</code></td><td style="text-align: left"><code>StateMismatchError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Unsealed</code></td><td style="text-align: left"><code>StateMismatchError</code></td></tr>
+<tr><td style="text-align: left"><code>Mismatch::Stale</code></td><td style="text-align: left"><code>StateConflictError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Name</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::InvalidRange</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::InvalidMtime</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Utf8</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Serde</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+<tr><td style="text-align: left"><code>Error::Regex</code></td><td style="text-align: left"><code>ValueError</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>See <a href="#recovery-patterns">Recovery Patterns</a> for how to handle each error family</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="recovery-patterns"><a class="header" href="#recovery-patterns">Recovery Patterns</a></h1>
+<p>This page shows how to handle each family of errors that can occur when resuming a read</p>
+<h2 id="outdated-state"><a class="header" href="#outdated-state">Outdated State</a></h2>
+<p><strong>Rust</strong> <code>Error::Mismatch</code> with <code>Mismatch::Path</code>, <code>Size</code>, <code>Mtime</code>, or <code>Missing</code>
+<strong>Python</strong> <code>StateOutdatedError</code></p>
+<p>The file changed in a way that is typically benign: it moved, grew, or was touched. Resync the state and retry:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::{Error, Mismatch};
+
+match reader.lines(file).state("job-1").build() {
+    Err(
+        error @ Error::Mismatch {
+            kind: Mismatch::Path | Mismatch::Size | Mismatch::Mtime | Mismatch::Missing,
+            ..
+        },
+    ) =&gt; {
+        eprintln!("{error}, resyncing");
+        reader.states().resync("job-1", file)?;
+        reader.lines(file).state("job-1").build()
+    }
+    result =&gt; result,
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import StateOutdatedError
+
+try:
+    lines = reader.lines(file, state="job-1")
+except StateOutdatedError as error:
+    print(f"{error}, resyncing")
+    reader.states.resync(error.name, file)
+    lines = reader.lines(file, state="job-1")
+</code></pre>
+<p>See <a href="#resync">Resync</a> for the full pattern including file moves and growth</p>
+<h2 id="replaced-file"><a class="header" href="#replaced-file">Replaced File</a></h2>
+<p><strong>Rust</strong> <code>Error::Mismatch</code> with <code>Mismatch::Identity</code>
+<strong>Python</strong> <code>StateMismatchError</code></p>
+<p>The file content has been replaced. The first 4096 bytes no longer match the saved fingerprint, so the saved position is meaningless. Delete the state and start over:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::{Error, Mismatch};
+
+match reader.lines(file).state("job-1").build() {
+    Err(Error::Mismatch { kind: Mismatch::Identity, .. }) =&gt; {
+        reader.states().delete("job-1")?;
+        reader.lines(file).state("job-1").build()
+    }
+    result =&gt; result,
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import StateMismatchError, StateOutdatedError
+
+try:
+    lines = reader.lines(file, state="job-1")
+except StateOutdatedError:
+    raise  # handle separately, see Outdated State above
+except StateMismatchError:
+    reader.states.delete("job-1")
+    lines = reader.lines(file, state="job-1")
+</code></pre>
+<h2 id="corrupt-state"><a class="header" href="#corrupt-state">Corrupt State</a></h2>
+<p><strong>Rust</strong> <code>Error::Corrupt</code>
+<strong>Python</strong> <code>StateCorruptError</code></p>
+<p>The state file was manually edited or is damaged. Delete it and start over:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::Error;
+
+match reader.lines(file).state("job-1").build() {
+    Err(Error::Corrupt { .. }) =&gt; {
+        reader.states().delete("job-1")?;
+        reader.lines(file).state("job-1").build()
+    }
+    result =&gt; result,
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import StateCorruptError
+
+try:
+    lines = reader.lines(file, state="job-1")
+except StateCorruptError:
+    reader.states.delete("job-1")
+    lines = reader.lines(file, state="job-1")
+</code></pre>
+<h2 id="stale-state"><a class="header" href="#stale-state">Stale State</a></h2>
+<p><strong>Rust</strong> <code>Error::Mismatch</code> with <code>Mismatch::Stale</code>
+<strong>Python</strong> <code>StateConflictError</code></p>
+<p>Another process or iterator saved the state since you last loaded it. Your save would overwrite those changes:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">use preader::{Error, Mismatch};
+
+match lines.save() {
+    Err(Error::Mismatch { kind: Mismatch::Stale, .. }) =&gt; {
+        let fresh = reader.states().load("job-1")?;
+
+        eprintln!("conflict: state was updated to byte {}", fresh.position);
+    }
+    result =&gt; { result?; }
+}</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">from preader import StateConflictError
+
+try:
+    lines.save()
+except StateConflictError:
+    fresh = reader.states.load("job-1")
+    print(f"conflict: state was updated to byte {fresh.position}")
+</code></pre>
+<blockquote>
+<p><code>StateConflictError</code> is raised by <code>save()</code>, not by iterator creation. It means your save would overwrite changes made by another writer</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="state-names"><a class="header" href="#state-names">State Names</a></h1>
+<p>State names are validated at every entry point: when you create an iterator with a name, load a state, delete a state, or call any other registry method. A name that violates the rules raises a <code>NameError</code> in Rust and a <code>ValueError</code> in Python</p>
+<h2 id="rules"><a class="header" href="#rules">Rules</a></h2>
+<ul>
+<li>Names must not be empty</li>
+<li>Names must not start with <code>/</code> or contain <code>..</code> (path traversal)</li>
+<li>Maximum total length: 512 UTF-8 bytes</li>
+<li>Maximum filename part length: 219 UTF-8 bytes</li>
+<li>Maximum directory part length: 255 UTF-8 bytes</li>
+<li>Directory parts cannot end with <code>.</code> or a space</li>
+<li>Parts cannot be <code>.</code> or Windows reserved device names: <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>CONIN$</code>, <code>CONOUT$</code>, <code>COM1</code>-<code>COM9</code>, <code>COM¹</code>-<code>COM³</code>, <code>LPT1</code>-<code>LPT9</code>, <code>LPT¹</code>-<code>LPT³</code></li>
+<li>The characters <code>\ : * ? " &lt; &gt; |</code> are not allowed</li>
+</ul>
+<blockquote>
+<p>These rules apply on <strong>all platforms</strong>, not just Windows. A state file created on Linux can be read on macOS or Windows without issues</p>
+</blockquote>
+<h2 id="hierarchical-names"><a class="header" href="#hierarchical-names">Hierarchical Names</a></h2>
+<p>A <code>/</code> in a state name creates subdirectories in the state directory. For example, the name <code>"batch/2024/job-1"</code> stores the state file at <code>&lt;state_dir&gt;/batch/2024/job-1.state.json</code></p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">let lines = reader.lines("data.bin")
+    .state("batch/2024/job-1")
+    .build()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">lines = reader.lines("data.bin", state="batch/2024/job-1")
+</code></pre>
+<p>You can organize states by project, date, or any other grouping</p>
+<h2 id="examples-of-invalid-names"><a class="header" href="#examples-of-invalid-names">Examples of Invalid Names</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Name</th><th style="text-align: left">Reason</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>""</code></td><td style="text-align: left">Empty</td></tr>
+<tr><td style="text-align: left"><code>"../secret"</code></td><td style="text-align: left">Path traversal (<code>..</code>)</td></tr>
+<tr><td style="text-align: left"><code>"/absolute"</code></td><td style="text-align: left">Starts with <code>/</code></td></tr>
+<tr><td style="text-align: left"><code>"CON"</code></td><td style="text-align: left">Windows reserved device name</td></tr>
+<tr><td style="text-align: left"><code>"job:1"</code></td><td style="text-align: left">Contains reserved character <code>:</code></td></tr>
+<tr><td style="text-align: left"><code>"aaa...a"</code> (513 bytes)</td><td style="text-align: left">Exceeds 512-byte limit</td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="configuration"><a class="header" href="#configuration">Configuration</a></h1>
+<p>A <code>Config</code> controls how a <code>PReader</code> behaves: where states are stored, whether autosave is on, and how file verification works. Every field has a sensible default, so you only need to set the ones you want to change</p>
+<p>In Rust, you create a <code>Config</code> with struct syntax and use <code>..Config::default()</code> for the rest:</p>
+<pre><code class="language-rust ignore">use std::path::PathBuf;
+use preader::Config;
+
+let config = Config {
+    state_dir: PathBuf::from("/tmp/states"),
+    auto_save_state: true,
+    ..Config::default()
+};</code></pre>
+<p>In Python, you use keyword arguments. Unspecified fields keep their defaults:</p>
+<pre><code class="language-python">from preader import Config
+
+config = Config(state_dir="/tmp/states", auto_save_state=True)
+</code></pre>
+<p>The pages below cover every field and their default values across platforms</p>
+<ul>
+<li>📋 <a href="#fields">Fields</a>: All <code>Config</code> fields with types and descriptions</li>
+<li>📊 <a href="#defaults">Defaults</a>: Default values, platform-specific paths, iterator option defaults, and constants</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="fields"><a class="header" href="#fields">Fields</a></h1>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Field</th><th style="text-align: left">Rust Type</th><th style="text-align: left">Python Type</th><th style="text-align: left">Default</th><th style="text-align: left">Description</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>buffer_capacity</code></td><td style="text-align: left"><code>usize</code></td><td style="text-align: left"><code>int</code></td><td style="text-align: left">65536 (64 KiB)</td><td style="text-align: left">Read buffer size in bytes</td></tr>
+<tr><td style="text-align: left"><code>state_dir</code></td><td style="text-align: left"><code>PathBuf</code></td><td style="text-align: left"><code>Path</code></td><td style="text-align: left">platform cache dir</td><td style="text-align: left">Directory for state files</td></tr>
+<tr><td style="text-align: left"><code>auto_save_state</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>false</code></td><td style="text-align: left">Enable periodic autosave</td></tr>
+<tr><td style="text-align: left"><code>auto_save_state_bytes</code></td><td style="text-align: left"><code>NonZeroU64</code></td><td style="text-align: left"><code>int</code></td><td style="text-align: left">104857600 (100 MiB)</td><td style="text-align: left">Bytes between autosaves</td></tr>
+<tr><td style="text-align: left"><code>auto_load_state</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>false</code></td><td style="text-align: left">Auto-resume auto-named states</td></tr>
+<tr><td style="text-align: left"><code>verify_state</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>bool</code></td><td style="text-align: left"><code>true</code></td><td style="text-align: left">Verify file metadata on resume</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p>A <code>buffer_capacity</code> of <code>0</code> is treated as <code>1</code>. An <code>auto_save_state_bytes</code> of <code>0</code> raises an error because the value must be nonzero</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="defaults"><a class="header" href="#defaults">Defaults</a></h1>
+<h2 id="config-defaults"><a class="header" href="#config-defaults">Config Defaults</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Field</th><th style="text-align: left">Default</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>buffer_capacity</code></td><td style="text-align: left">65536 (64 KiB)</td></tr>
+<tr><td style="text-align: left"><code>state_dir</code></td><td style="text-align: left">Platform cache directory (see below)</td></tr>
+<tr><td style="text-align: left"><code>auto_save_state</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>auto_save_state_bytes</code></td><td style="text-align: left">104857600 (100 MiB)</td></tr>
+<tr><td style="text-align: left"><code>auto_load_state</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>verify_state</code></td><td style="text-align: left"><code>true</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="platform-state-directories"><a class="header" href="#platform-state-directories">Platform State Directories</a></h2>
+<p>The default <code>state_dir</code> is <code>&lt;cache_dir&gt;/preader</code>, where <code>&lt;cache_dir&gt;</code> is:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Platform</th><th style="text-align: left">Path</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Linux</td><td style="text-align: left"><code>$XDG_CACHE_HOME/preader</code> or <code>~/.cache/preader</code></td></tr>
+<tr><td style="text-align: left">macOS</td><td style="text-align: left"><code>~/Library/Caches/preader</code></td></tr>
+<tr><td style="text-align: left">Windows</td><td style="text-align: left"><code>{FOLDERID_LocalAppData}/preader</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="iterator-options-defaults"><a class="header" href="#iterator-options-defaults">Iterator Options Defaults</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Field</th><th style="text-align: left">Default</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>start</code></td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><code>end</code></td><td style="text-align: left"><code>18446744073709551615</code> (<code>u64::MAX</code>)</td></tr>
+<tr><td style="text-align: left"><code>skip</code></td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><code>limit</code></td><td style="text-align: left"><code>18446744073709551615</code> (<code>u64::MAX</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="iterator-specific-defaults"><a class="header" href="#iterator-specific-defaults">Iterator Specific Defaults</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Option</th><th style="text-align: left">Default</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">Chunk Size</td><td style="text-align: left">1024 bytes</td></tr>
+<tr><td style="text-align: left">Segment Delimiter</td><td style="text-align: left"><code>b','</code> (comma, <code>0x2C</code>)</td></tr>
+<tr><td style="text-align: left"><code>keepends</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>skip_empty</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>align</code> / <code>align_start</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>drop_partial</code></td><td style="text-align: left"><code>false</code></td></tr>
+<tr><td style="text-align: left"><code>keep</code> / <code>keep_delimiter</code></td><td style="text-align: left"><code>false</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="constants"><a class="header" href="#constants">Constants</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Constant</th><th style="text-align: left">Value</th><th style="text-align: left">Description</th><th style="text-align: center">Rust</th><th style="text-align: center">Python</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>DEFAULT_BUFFER_CAPACITY</code></td><td style="text-align: left">65536</td><td style="text-align: left">Read buffer size in bytes</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+<tr><td style="text-align: left"><code>DEFAULT_AUTO_SAVE_STATE_BYTES</code></td><td style="text-align: left">104857600</td><td style="text-align: left">Autosave byte threshold</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+<tr><td style="text-align: left"><code>DEFAULT_VERIFY_STATE</code></td><td style="text-align: left"><code>true</code></td><td style="text-align: left">Verify file metadata on resume</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+<tr><td style="text-align: left"><code>DEFAULT_CHUNK_SIZE</code></td><td style="text-align: left">1024</td><td style="text-align: left">Default chunk size</td><td style="text-align: center">✓</td><td style="text-align: center">✓</td></tr>
+<tr><td style="text-align: left"><code>DEFAULT_DELIMITER</code></td><td style="text-align: left"><code>b','</code></td><td style="text-align: left">Default segment delimiter</td><td style="text-align: center">✓</td><td style="text-align: center">✓</td></tr>
+<tr><td style="text-align: left"><code>FINGERPRINT_SAMPLE_BYTES</code></td><td style="text-align: left">4096</td><td style="text-align: left">Bytes read for fingerprint</td><td style="text-align: center">✓</td><td style="text-align: center">✓</td></tr>
+<tr><td style="text-align: left"><code>STATE_DIR_NAME</code></td><td style="text-align: left"><code>"preader"</code></td><td style="text-align: left">Subdirectory under cache dir</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+<tr><td style="text-align: left"><code>STATE_FILE_EXTENSION</code></td><td style="text-align: left"><code>"state.json"</code></td><td style="text-align: left">Extension for state files</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+<tr><td style="text-align: left"><code>TMP_FILE_EXTENSION</code></td><td style="text-align: left"><code>"tmp"</code></td><td style="text-align: left">Temp file extension for atomic writes</td><td style="text-align: center">✓</td><td style="text-align: center">✗</td></tr>
+</tbody>
+</table>
+</div>
+<p>Python also exposes <code>DEFAULT_CONFIG</code> and <code>DEFAULT_OPTIONS</code> as pre-built instances with all defaults applied</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="advanced-topics"><a class="header" href="#advanced-topics">Advanced Topics</a></h1>
+<p>This chapter covers behaviors and features that go beyond basic reading and state management. You will find information about tracking read progress with a progress bar, understanding how iterators handle files that grow while being read, and using zero-copy reads in Rust for performance-critical code</p>
+<ul>
+<li>📈 <a href="#progress-tracking">Progress Tracking</a>: How <code>percent()</code> works and how to build a progress bar</li>
+<li>📂 <a href="#growing-files">Growing Files</a>: What happens when a file is appended to while you are reading it</li>
+<li>⚡ <a href="#zero-copy-reads">Zero-Copy Reads</a>: The <code>IteratorRead</code> trait for allocation-free reads in Rust</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="progress-tracking"><a class="header" href="#progress-tracking">Progress Tracking</a></h1>
+<h2 id="how-percent-works"><a class="header" href="#how-percent-works">How Percent Works</a></h2>
+<p><code>percent()</code> returns the read progress as a floating-point number from <code>0.0</code> to <code>100.0</code>:</p>
+<pre><code class="language-text">percent = position × 100 / max(file_size, 1)
+</code></pre>
+<ul>
+<li><code>position</code> reflects only <strong>finished</strong> items. The item you are currently processing is not counted</li>
+<li>An empty file always reports <code>0.0</code> because the position stays at 0 and <code>max(file_size, 1)</code> is 1</li>
+<li><code>percent()</code> reaches <code>100.0</code> only when the iterator is fully consumed</li>
+</ul>
+<blockquote>
+<p>Several factors can prevent <code>percent()</code> from reaching <code>100.0</code>: an <code>end</code> offset before the file end, a <code>limit</code>, <code>drop_partial</code>, or breaking out of the loop early</p>
+</blockquote>
+<h2 id="progress-bar-with-indicatif-rust"><a class="header" href="#progress-bar-with-indicatif-rust">Progress Bar with Indicatif (Rust)</a></h2>
+<pre><code class="language-rust ignore">use indicatif::{ProgressBar, ProgressStyle};
+use preader::PReader;
+
+let reader = PReader::default();
+let mut lines = reader.lines("data.bin").build()?;
+let bar = ProgressBar::new(100);
+
+bar.set_style(
+    ProgressStyle::with_template("{percent:&gt;3}%|{bar:20}| {msg}")
+        .unwrap()
+        .progress_chars("█▉▊▋▌▍▎▏ "),
+);
+
+while let Some(line) = lines.next() {
+    let _line = line?;
+    let pct = lines.percent();
+    bar.set_position(pct.round() as u64);
+    bar.set_message(format!("{pct:.1}%"));
+}
+
+bar.abandon();</code></pre>
+<h2 id="progress-bar-with-tqdm-python"><a class="header" href="#progress-bar-with-tqdm-python">Progress Bar with Tqdm (Python)</a></h2>
+<pre><code class="language-python">from tqdm import tqdm
+from preader import PReader
+
+reader = PReader()
+lines = reader.lines("data.bin")
+
+bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
+
+for line in lines:
+    bar.update(lines.percent() - bar.n)
+
+bar.close()
+</code></pre>
+<blockquote>
+<p>Use <code>bar.abandon()</code> in Rust instead of <code>bar.finish()</code>. Calling <code>finish()</code> jumps the bar to 100% regardless of the actual position</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="growing-files"><a class="header" href="#growing-files">Growing Files</a></h1>
+<p>An iterator captures the file size when it is created and reads up to that recorded size, even if the file grows while you are reading</p>
+<h2 id="held-back-items"><a class="header" href="#held-back-items">Held-Back Items</a></h2>
+<p>When a line or segment iterator reaches the recorded file size without finding a terminator and the file has grown beyond that size, it holds the item back instead of yielding it incomplete. If the file has not grown, the final unterminated item is yielded normally</p>
+<p>This matters for files being appended to: the last line might not have its <code>\n</code> yet. Yielding it would give you a partial line that changes later. Instead, preader holds the item back and ends iteration</p>
+<h2 id="seeing-new-data"><a class="header" href="#seeing-new-data">Seeing New Data</a></h2>
+<p>To read data that was appended after the iterator was created, resync the state and open a new iterator:</p>
+<p><strong>Rust</strong></p>
+<pre><code class="language-rust ignore">reader.states().resync("job-1", &amp;file)?;
+let lines = reader.lines(&amp;file).state("job-1").build()?;</code></pre>
+<p><strong>Python</strong></p>
+<pre><code class="language-python">reader.states.resync("job-1", file)
+lines = reader.lines(file, state="job-1")
+</code></pre>
+<blockquote>
+<p>Data appended after the iterator was created is invisible until you resync and open a new iterator</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="zero-copy-reads"><a class="header" href="#zero-copy-reads">Zero-Copy Reads</a></h1>
+<p>This feature is available in <strong>Rust only</strong>. The Python bindings always return owned values</p>
+<p>The <code>IteratorRead</code> trait provides a <code>read()</code> method that returns a borrowed reference instead of an owned value, avoiding one allocation per item</p>
+<pre><code class="language-rust ignore">pub trait IteratorRead {
+    type Borrowed&lt;'a&gt; where Self: 'a;
+    type Owned: for&lt;'a&gt; From&lt;Self::Borrowed&lt;'a&gt;&gt;;
+
+    fn read(&amp;mut self) -&gt; Result&lt;Option&lt;Self::Borrowed&lt;'_&gt;&gt;&gt;;
+}</code></pre>
+<h2 id="borrowed-vs-owned-types"><a class="header" href="#borrowed-vs-owned-types">Borrowed vs Owned Types</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Iterator</th><th style="text-align: left"><code>Borrowed</code></th><th style="text-align: left"><code>Owned</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>ByteIterator</code></td><td style="text-align: left"><code>u8</code></td><td style="text-align: left"><code>u8</code></td></tr>
+<tr><td style="text-align: left"><code>ChunkIterator</code></td><td style="text-align: left"><code>&amp;[u8]</code></td><td style="text-align: left"><code>Vec&lt;u8&gt;</code></td></tr>
+<tr><td style="text-align: left"><code>LineIterator</code></td><td style="text-align: left"><code>&amp;str</code></td><td style="text-align: left"><code>String</code></td></tr>
+<tr><td style="text-align: left"><code>SegmentIterator</code></td><td style="text-align: left"><code>&amp;[u8]</code></td><td style="text-align: left"><code>Vec&lt;u8&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="usage"><a class="header" href="#usage">Usage</a></h2>
+<p>Call <code>read()</code> in a loop instead of using the <code>Iterator</code> trait:</p>
+<pre><code class="language-rust ignore">use preader::{IteratorRead, PReader};
+
+let reader = PReader::default();
+let mut lines = reader.lines("data.bin").build()?;
+
+while let Some(line) = lines.read()? {
+    // `line` is a &amp;str borrowed from the iterator's internal buffer
+    println!("{line}");
+}</code></pre>
+<blockquote>
+<p>The borrowed reference is valid until the next call to <code>read()</code> or <code>next()</code>. Do not store it across iterations</p>
+</blockquote>
+<h2 id="when-to-use-this"><a class="header" href="#when-to-use-this">When to Use This</a></h2>
+<p>Use <code>read()</code> when you process each item immediately without collecting them. The standard <code>Iterator</code> trait (via <code>next()</code>) is simpler and sufficient for most use cases</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="api-reference"><a class="header" href="#api-reference">API Reference</a></h1>
+<p>Full API documentation for each language is hosted separately</p>
+<ul>
+<li>🦀 <a href="https://docs.rs/preader">Rust</a></li>
+<li>🐍 <a href="api/python">Python</a></li>
+</ul>
 
                     </main>
 
