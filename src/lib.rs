@@ -4,8 +4,9 @@
 //!   <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"></a>
 //!   <a href="https://app.codecov.io/gh/eredotpkfr/preader"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"></a>
 //!   <a href="https://crates.io/crates/preader"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=059669&color=e6e6e6&logoColor=white"></a>
-//!   <a href="https://docs.rs/preader/latest/preader/"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=059669&color=e6e6e6&logo=Rust&logoColor=white"></a>
 //!   <a href="https://pypi.org/project/preader/"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=059669&color=e6e6e6&logo=pypi&logoColor=white"></a>
+//!   <a href="https://docs.rs/preader/latest/preader/"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=059669&color=e6e6e6&logo=Rust&logoColor=white"></a>
+//!   <a href="https://erdoganyoksul.com/preader/"><img alt="Book" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=059669&color=e6e6e6&logoColor=white"></a>
 //!   <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"></a>
 //! </p>
 //!
