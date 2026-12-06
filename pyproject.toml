@@ -17,6 +17,7 @@ maintainers = [
 requires-python = ">=3.12"
 keywords = ["file-reader", "resumable", "iterator", "checksum", "progress-tracking"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: 3",

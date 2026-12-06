@@ -13,8 +13,8 @@ build-dir = "../docs/site"
 create-missing = false
 
 [output.html]
-default-theme = "ayu"
-preferred-dark-theme = "ayu"
+default-theme = "navy"
+preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/eredotpkfr/preader"
 edit-url-template = "https://github.com/eredotpkfr/preader/edit/main/book/src/{path}"
 cname = "erdoganyoksul.com"

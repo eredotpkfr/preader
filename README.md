@@ -1,16 +1,16 @@
 # preader
 
 <p>
-  <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=42445a&color=e6e6e6"></picture></a>
-  <a href="https://app.codecov.io/gh/eredotpkfr/preader"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=42445a&color=e6e6e6&logo=codecov&logoColor=white"></picture></a>
-  <a href="https://crates.io/crates/preader"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/crates/v/preader?logoColor=white&color=e6e6e6&labelColor=059669"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=42445a&color=e6e6e6"></picture></a>
-  <a href="https://docs.rs/preader/latest/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/docsrs/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=Rust"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=42445a&color=e6e6e6&logo=Rust"></picture></a>
-  <a href="https://pypi.org/project/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/pypi/v/preader?logoColor=white&color=e6e6e6&labelColor=059669&logo=pypi"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=42445a&color=e6e6e6&logo=pypi"></picture></a>
-  <a href="https://erdoganyoksul.com/preader/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=059669&color=e6e6e6"><img alt="Book" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=42445a&color=e6e6e6"></picture></a>
-  <a href="https://pre-commit.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&color=e6e6e6&labelColor=059669"><img alt="Pre-commit" src="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&color=e6e6e6&labelColor=42445a"></picture></a>
-  <a href="https://gitleaks.io/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/protected%20by-gitleaks-blue?color=e6e6e6&labelColor=059669"><img alt="Gitleaks" src="https://img.shields.io/badge/protected%20by-gitleaks-blue?color=e6e6e6&labelColor=42445a"></picture></a>
-  <a href="https://github.com/rust-secure-code/safety-dance/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/unsafe-forbidden-success.svg?color=e6e6e6&labelColor=059669"><img alt="Unsafe Forbidden" src="https://img.shields.io/badge/unsafe-forbidden-success.svg?color=e6e6e6&labelColor=42445a"></picture></a>
-  <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=42445a&color=e6e6e6"></picture></a>
+  <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"></a>
+  <a href="https://app.codecov.io/gh/eredotpkfr/preader"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"></a>
+  <a href="https://crates.io/crates/preader"><img alt="Crates.io" src="https://img.shields.io/crates/v/preader?labelColor=059669&color=e6e6e6&logoColor=white"></a>
+  <a href="https://docs.rs/preader/latest/preader/"><img alt="Docs.rs" src="https://img.shields.io/docsrs/preader?labelColor=059669&color=e6e6e6&logo=Rust&logoColor=white"></a>
+  <a href="https://pypi.org/project/preader/"><img alt="PyPI" src="https://img.shields.io/pypi/v/preader?labelColor=059669&color=e6e6e6&logo=pypi&logoColor=white"></a>
+  <a href="https://erdoganyoksul.com/preader/"><img alt="Book" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/docs.yml?branch=main&label=book&logo=Rust&labelColor=059669&color=e6e6e6&logoColor=white"></a>
+  <a href="https://pre-commit.com/"><img alt="Pre-commit" src="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&labelColor=059669&color=e6e6e6"></a>
+  <a href="https://gitleaks.io/"><img alt="Gitleaks" src="https://img.shields.io/badge/protected%20by-gitleaks-blue?labelColor=059669&color=e6e6e6"></a>
+  <a href="https://github.com/rust-secure-code/safety-dance/"><img alt="Unsafe Forbidden" src="https://img.shields.io/badge/unsafe-forbidden-success.svg?labelColor=059669&color=e6e6e6"></a>
+  <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"></a>
 </p>
 
 `preader` is a file reader that tracks read progress and manages read state. You can read a file in `chunks`, `lines`, `bytes`, or delimited `segments`, save your position at any point, and resume later from exactly where you left off, even after a restart
@@ -44,7 +44,7 @@ Or add it manually to your `Cargo.toml`
 
 ```toml
 [dependencies]
-preader = "0.1"
+preader = "1"
 ```
 
 #### Python

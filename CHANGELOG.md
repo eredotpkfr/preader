@@ -6,3 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-06
+
+Initial stable release
+
+### Added
+
+- Four iterator types: `bytes()`, `chunks()`, `lines()`, and `segments()` for reading files in different modes
+- Resumable reads with `save()` and automatic state restoration
+- Progress tracking with `percent()` method
+- Autosave support with configurable byte thresholds
+- State management through `StateRegistry` with `names()`, `load()`, `search()`, `delete()`, `resync()`, and more
+- State verification using file size, path, modification time, and SHA-256 fingerprint
+- Windowing support with `start`, `end`, `skip`, and `limit` parameters
+- Cross-platform support for Linux, macOS, and Windows with portable state naming rules
+- Python bindings via PyO3 with identical API semantics
+- Comprehensive documentation with mdBook user guide and Sphinx Python API reference
+- Property-based testing with proptest (Rust) and hypothesis (Python)
