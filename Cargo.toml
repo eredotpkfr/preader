@@ -1,6 +1,6 @@
 [package]
 name = "preader"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "A file reader that tracks read percentage and manages read state"
 license = "MIT"

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+
+- docs.rs build failure caused by `all-features = true` enabling the `python` feature, which requires PyO3 headers unavailable in the docs.rs environment. Replaced with `features = ["testing"]`
+
 ## [1.0.0] - 2026-12-06
 
 Initial stable release
