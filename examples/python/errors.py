@@ -53,7 +53,7 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         state_dir = Path(tmp, "states")
-        file = Path(tmp, "data.bin")
+        file = Path(tmp, "data.txt")
 
         config = Config(state_dir=state_dir)
         reader = PReader(config=config)

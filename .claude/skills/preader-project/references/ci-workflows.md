@@ -7,12 +7,14 @@ If this reference contradicts the workflow files, the files win - read `.github/
 Triggers: push to main, pull requests to main.
 
 **rust-cargo-test** - runs on ubuntu, windows, macos:
+
 - `make cargo-test`
 - `make cargo-nextest` (ci profile)
 - `make cargo-doc-test`
 - `make examples-rust`
 
 **python-pytest** - runs on ubuntu, windows, macos x Python 3.12, 3.13, 3.14, 3.15:
+
 - `uv sync --locked`
 - `make pytest`
 - `make examples-python`

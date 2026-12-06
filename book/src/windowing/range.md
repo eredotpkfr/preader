@@ -17,7 +17,7 @@ The byte offset at which no new item starts. For line and segment iterators, an 
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .start(100)
     .end(500)
     .build()?;
@@ -34,7 +34,7 @@ from preader import IteratorOptions
 
 options = IteratorOptions(start=100, end=500)
 
-for line in reader.lines("data.bin", options=options):
+for line in reader.lines("data.txt", options=options):
     print(line)
 ```
 

@@ -29,7 +29,7 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         state_dir = Path(tmp, "states")
-        file = Path(tmp, "data.bin")
+        file = Path(tmp, "data.txt")
         moved = Path(tmp, "moved.bin")
 
         file.write_bytes(b"line-0\nline-1\n")

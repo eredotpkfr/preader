@@ -41,7 +41,7 @@ fn main() -> Result<()> {
     let tmp = tempfile::tempdir()?;
     let state_dir = tmp.path().join("states");
 
-    let file = tmp.path().join("data.bin");
+    let file = tmp.path().join("data.txt");
     let content: String = (0..200_000).map(|index| format!("line-{index}\n")).collect();
 
     std::fs::write(&file, content)?;

@@ -21,7 +21,7 @@ use indicatif::{ProgressBar, ProgressStyle};
 use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").build()?;
+let mut lines = reader.lines("data.txt").build()?;
 let bar = ProgressBar::new(100);
 
 bar.set_style(
@@ -47,7 +47,7 @@ from tqdm import tqdm
 from preader import PReader
 
 reader = PReader()
-lines = reader.lines("data.bin")
+lines = reader.lines("data.txt")
 
 bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 

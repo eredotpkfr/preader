@@ -22,7 +22,7 @@ A `/` in a state name creates subdirectories in the state directory. For example
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .state("batch/2024/job-1")
     .build()?;
 ```
@@ -30,7 +30,7 @@ let lines = reader.lines("data.bin")
 **Python**
 
 ```python
-lines = reader.lines("data.bin", state="batch/2024/job-1")
+lines = reader.lines("data.txt", state="batch/2024/job-1")
 ```
 
 You can organize states by project, date, or any other grouping

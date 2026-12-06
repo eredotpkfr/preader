@@ -30,7 +30,7 @@ Call `read()` in a loop instead of using the `Iterator` trait:
 use preader::{IteratorRead, PReader};
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").build()?;
+let mut lines = reader.lines("data.txt").build()?;
 
 while let Some(line) = lines.read()? {
     // `line` is a &str borrowed from the iterator's internal buffer

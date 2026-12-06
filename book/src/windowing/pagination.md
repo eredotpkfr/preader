@@ -21,7 +21,7 @@ The maximum number of items to yield. Default: `u64::MAX` (no limit). Once the l
 
 ```rust,ignore
 // Skip the first 10 lines, then read the next 5
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .skip(10)
     .limit(5)
     .build()?;
@@ -38,7 +38,7 @@ from preader import IteratorOptions
 
 options = IteratorOptions(skip=10, limit=5)
 
-for line in reader.lines("data.bin", options=options):
+for line in reader.lines("data.txt", options=options):
     print(line)
 ```
 

@@ -32,7 +32,7 @@ When you create an iterator without specifying a state name (or with `state=None
 
 ```rust,ignore
 let name = reader.states().autoname(&file);
-println!("auto-name for data.bin: {name}");
+println!("auto-name for data.txt: {name}");
 ```
 
 > `autoname` is available in Rust only. In Python, the auto-name is computed internally when `state` is `None`

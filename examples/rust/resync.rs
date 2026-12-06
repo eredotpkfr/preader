@@ -27,7 +27,7 @@ fn main() -> Result<()> {
 
     let tmp = tempfile::tempdir()?;
     let state_dir = tmp.path().join("states");
-    let file = tmp.path().join("data.bin");
+    let file = tmp.path().join("data.txt");
     let moved = tmp.path().join("moved.bin");
 
     std::fs::write(&file, b"line-0\nline-1\n")?;

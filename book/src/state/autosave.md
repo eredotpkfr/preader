@@ -22,10 +22,10 @@ let config = Config {
 let reader = PReader::from(config);
 
 // First run, read 300 lines, autosave happens automatically
-let count = reader.lines("data.bin").build()?.take(300).count();
+let count = reader.lines("data.txt").build()?.take(300).count();
 
 // Second run, resumes from the last autosave
-let mut resumed = reader.lines("data.bin").build()?;
+let mut resumed = reader.lines("data.txt").build()?;
 println!("resumes at {:.1}%", resumed.percent());
 ```
 
@@ -43,12 +43,12 @@ config = Config(
 )
 
 reader = PReader(config=config)
-first = reader.lines("data.bin")
+first = reader.lines("data.txt")
 
 list(islice(first, 300))
 del first  # triggers autosave on drop
 
-resumed = reader.lines("data.bin")
+resumed = reader.lines("data.txt")
 print(f"resumes at {resumed.percent():.1f}%")
 ```
 
