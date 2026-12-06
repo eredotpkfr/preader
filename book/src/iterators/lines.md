@@ -10,7 +10,7 @@ The line iterator reads a file as UTF-8 text, yielding one line at a time. In Ru
 use preader::PReader;
 
 let reader = PReader::default();
-let lines = reader.lines("data.bin").build()?;
+let lines = reader.lines("data.txt").build()?;
 
 for line in lines {
     println!("{}", line?);
@@ -24,7 +24,7 @@ from preader import PReader
 
 reader = PReader()
 
-for line in reader.lines("data.bin"):
+for line in reader.lines("data.txt"):
     print(line)
 ```
 
@@ -52,7 +52,7 @@ Given a file containing `"hello\nworld\n"`:
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin").keepends(true).build()?;
+let lines = reader.lines("data.txt").keepends(true).build()?;
 
 for line in lines {
     let line = line?;
@@ -64,7 +64,7 @@ for line in lines {
 **Python**
 
 ```python
-for line in reader.lines("data.bin", keepends=True):
+for line in reader.lines("data.txt", keepends=True):
     # line includes the trailing \n or \r\n
     print(line, end="")
 ```
@@ -81,7 +81,7 @@ Given a file containing `"line-0\n\nline-2\n"`:
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .skip_empty(true)
     .build()?
     .collect::<preader::Result<Vec<_>>>()?;
@@ -92,7 +92,7 @@ let lines = reader.lines("data.bin")
 **Python**
 
 ```python
-lines = list(reader.lines("data.bin", skip_empty=True))
+lines = list(reader.lines("data.txt", skip_empty=True))
 # ["line-0", "line-2"]
 ```
 
@@ -110,7 +110,7 @@ Given a file containing `"abcd\nefgh\n"` and `start` set to 2 (which lands on `c
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .start(2)
     .align(true)
     .build()?;
@@ -122,5 +122,5 @@ let lines = reader.lines("data.bin")
 from preader import IteratorOptions
 
 options = IteratorOptions(start=2)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 ```

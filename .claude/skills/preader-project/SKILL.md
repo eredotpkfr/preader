@@ -19,7 +19,7 @@ binding layer adds no logic beyond conversion; a bug in behavior is in the core.
 
 ### Module map
 
-```
+```text
 src/
   bases/         builder (shared builder), iterator (shared iterator)
   builders/      base, chunk, line, segment (per-iterator builder config)
@@ -231,6 +231,7 @@ grew past it - the writer may still be writing that line. `position` never excee
 ### Resume mechanics
 
 Two families:
+
 - **byte and chunk** resolve the start with a numeric clamp - the resumed position wins over
   `start`/`skip` whenever it is larger
 - **line and segment** use a three-way branch - `skip` and `align_start` are silently ignored on
@@ -254,8 +255,8 @@ symlink at the auto-named state file fails at construction even with `auto_load_
 
 ### Error and registry quirks
 
-- `all()` is all-or-nothing - one unparseable state file makes the whole call raise
-- `clear()` never parses file contents, so it removes unparseable files without complaint
+- `all()` is all-or-nothing - one unparsable state file makes the whole call raise
+- `clear()` never parses file contents, so it removes unparsable files without complaint
 - `find()` returns `None` for any load error, not just a missing name
 - A state's name is its only identity - reusing a name for a different file raises `Mismatch::Path`
 

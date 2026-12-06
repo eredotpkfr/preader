@@ -7,7 +7,7 @@ fn main() -> Result<()> {
     env_logger::Builder::new().filter_level(LevelFilter::Info).init();
 
     let tmp = tempfile::tempdir()?;
-    let file = tmp.path().join("data.bin");
+    let file = tmp.path().join("data.txt");
 
     std::fs::write(&file, b"line-0\n\nline-2\n")?;
 

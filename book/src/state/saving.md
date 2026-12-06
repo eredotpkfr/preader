@@ -16,7 +16,7 @@ You can save at regular intervals to create checkpoints. If the program crashes 
 use preader::PReader;
 
 let reader = PReader::default();
-let mut lines = reader.lines("data.bin").state("job-1").build()?;
+let mut lines = reader.lines("data.txt").state("job-1").build()?;
 let mut count = 0;
 
 while let Some(line) = lines.next() {
@@ -38,7 +38,7 @@ while let Some(line) = lines.next() {
 }
 
 // Second run, resumes from the last checkpoint, not from line 5
-for line in reader.lines("data.bin").state("job-1").build()? {
+for line in reader.lines("data.txt").state("job-1").build()? {
     println!("resumed: {}", line?);
 }
 ```
@@ -49,7 +49,7 @@ for line in reader.lines("data.bin").state("job-1").build()? {
 from preader import PReader
 
 reader = PReader()
-first = reader.lines("data.bin", state="job-1")
+first = reader.lines("data.txt", state="job-1")
 
 for count, line in enumerate(first, start=1):
     print(f"read {line}")
@@ -62,7 +62,7 @@ for count, line in enumerate(first, start=1):
         break
 
 # Second run, resumes from the last checkpoint
-for line in reader.lines("data.bin", state="job-1"):
+for line in reader.lines("data.txt", state="job-1"):
     print(f"resumed: {line}")
 ```
 

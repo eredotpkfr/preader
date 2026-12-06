@@ -87,6 +87,12 @@ uses the platform default (`cp1252` on Windows), while preader writes state file
 The `typos` pre-commit hook rewrites `café` escape sequences to `calf`. Write literal `café`
 instead of escape sequences when the word appears in code or test data.
 
+### File naming in examples and doctests
+
+UTF-8 text operations (`lines()`) use `data.txt`. Binary operations (`bytes()`, `chunks()`,
+`segments()`) use `data.bin`. Delimiter examples with CSV-like data use `data.csv`. Tests use a
+shared `data.bin` constant across all iterator types - that stays as-is.
+
 ## Test conventions
 
 ### Core rules
@@ -105,11 +111,13 @@ instead of escape sequences when the word appears in code or test data.
 ### Test structure
 
 **Python** (`tests/python/`):
+
 - Mirrors `src/` with `conftest.py` fixtures (`config`, `reader`, `registry`)
 - `common/` holds constants and matrix test infrastructure
 - `cases/` holds shared case tables - Python's counterpart to Rust's `templates/`
 
 **Rust** (`tests/rust/`):
+
 - Mirrors `src/` with `common/` holding shared infrastructure
 - `common/` split by kind: fixtures, constants, macros, matrix infrastructure, templates, etc
 - One fixture: `sandbox: Sandbox` (owns the TempDir). Add methods there rather than repeating
@@ -208,7 +216,7 @@ fixtures (`requires_symlinks`, `requires_enforced_permissions`, etc.) skip tests
 lack the capability. `Blocked` guard wraps Rust unix permission tests with `Drop`-based restore.
 Cross-compile check:
 
-```
+```bash
 CARGO_TARGET_DIR=<scratch>/wintarget cargo clippy --tests --features testing \
     --target x86_64-pc-windows-msvc -- -D warnings
 ```
@@ -303,7 +311,7 @@ those struct docs short prose with links and no code blocks; put examples on the
 
 ### Doc checks
 
-```
+```bash
 cargo test --doc --features testing
 RUSTDOCFLAGS=-Dwarnings cargo doc --no-deps
 RUSTDOCFLAGS=-Dwarnings cargo doc --no-deps --features testing

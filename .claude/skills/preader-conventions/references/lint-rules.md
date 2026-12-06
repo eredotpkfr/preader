@@ -82,7 +82,7 @@ standard. The lint is not enabled
 The suite must compile on every platform. `#[cfg(unix)]` items and the imports only they use need the
 same gate, or Windows fails with unused-import errors. Check with:
 
-```
+```bash
 CARGO_TARGET_DIR=<scratch>/wintarget cargo clippy --tests --features testing \
     --target x86_64-pc-windows-msvc -- -D warnings
 ```

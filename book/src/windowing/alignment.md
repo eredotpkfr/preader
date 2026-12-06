@@ -15,7 +15,7 @@ The same iterator with alignment enabled skips the partial `"o\n"` and yields on
 **Rust**
 
 ```rust,ignore
-let lines = reader.lines("data.bin")
+let lines = reader.lines("data.txt")
     .start(4)
     .align(true)
     .build()?;
@@ -27,7 +27,7 @@ let lines = reader.lines("data.bin")
 from preader import IteratorOptions
 
 options = IteratorOptions(start=4)
-lines = reader.lines("data.bin", align_start=True, options=options)
+lines = reader.lines("data.txt", align_start=True, options=options)
 ```
 
 The same option is available on the segment iterator:

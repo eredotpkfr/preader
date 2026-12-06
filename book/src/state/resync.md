@@ -66,8 +66,8 @@ This example reads a file, saves state, moves the file, resyncs, appends data, a
 use std::io::Write;
 use preader::PReader;
 
-let file = std::path::PathBuf::from("data.bin");
-let moved = std::path::PathBuf::from("moved.bin");
+let file = std::path::PathBuf::from("data.txt");
+let moved = std::path::PathBuf::from("moved.txt");
 
 std::fs::write(&file, "line-0\nline-1\n")?;
 
@@ -107,8 +107,8 @@ for line in resume(&reader, &moved)? {
 from pathlib import Path
 from preader import PReader
 
-file = Path("data.bin")
-moved = Path("moved.bin")
+file = Path("data.txt")
+moved = Path("moved.txt")
 
 file.write_text("line-0\nline-1\n")
 

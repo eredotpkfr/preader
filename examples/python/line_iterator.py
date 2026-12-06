@@ -16,7 +16,7 @@ def main() -> None:
     logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
 
     with tempfile.TemporaryDirectory() as tmp:
-        file = Path(tmp, "data.bin")
+        file = Path(tmp, "data.txt")
         file.write_bytes(b"line-0\n\nline-2\n")
 
         reader = PReader()

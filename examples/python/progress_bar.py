@@ -25,7 +25,7 @@ def read_with_progress_bar(lines: LineIterator, stop: int | None = None) -> None
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         state_dir = Path(tmp, "states")
-        file = Path(tmp, "data.bin")
+        file = Path(tmp, "data.txt")
 
         content = b"".join(b"line-%d\n" % index for index in range(200_000))
 

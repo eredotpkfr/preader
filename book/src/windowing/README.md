@@ -5,7 +5,7 @@ Windowing lets you control which portion of a file an iterator reads. You can se
 In Rust, these options are set through builder methods:
 
 ```rust,ignore
-reader.lines("data.bin")
+reader.lines("data.txt")
     .start(100)
     .end(500)
     .skip(2)
@@ -20,7 +20,7 @@ from preader import IteratorOptions
 
 options = IteratorOptions(start=100, end=500, skip=2, limit=10)
 
-reader.lines("data.bin", options=options)
+reader.lines("data.txt", options=options)
 ```
 
 When you use multiple windowing options together, they are applied in this order:
@@ -34,7 +34,7 @@ This means `skip` and `limit` operate within the byte range, not across the enti
 
 ```rust,ignore
 // Read bytes 100-500, skip the first 2 lines in that range, yield at most 10
-reader.lines("data.bin")
+reader.lines("data.txt")
     .start(100)
     .end(500)
     .align(true)
@@ -48,7 +48,7 @@ from preader import IteratorOptions
 
 options = IteratorOptions(start=100, end=500, skip=2, limit=10)
 
-reader.lines("data.bin", align_start=True, options=options)
+reader.lines("data.txt", align_start=True, options=options)
 ```
 
 The following pages explain each option and how they interact

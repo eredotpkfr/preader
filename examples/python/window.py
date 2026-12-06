@@ -18,7 +18,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         content = b"".join(b"line-%d\n" % index for index in range(10))
 
-        file = Path(tmp, "data.bin")
+        file = Path(tmp, "data.txt")
         file.write_bytes(content)
 
         reader = PReader()
