@@ -12,8 +12,8 @@ macro_rules! pyexception {
         impl $name {
             /// Creates the error from a message and the state name, both optional and positional
             #[new]
-            #[pyo3(signature = (message = String::new(), name = String::new(), /))]
-            fn py_new(message: String, name: String) -> ::pyo3::PyClassInitializer<Self> {
+            #[pyo3(signature = (message = "", name = "", /))]
+            fn py_new(message: &str, name: &str) -> ::pyo3::PyClassInitializer<Self> {
                 $base::py_new(message, name).add_subclass(Self)
             }
         }

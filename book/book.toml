@@ -1,6 +1,6 @@
 [book]
 title = "preader"
-authors = ["Erdoğan Yoksul <erdoganyoksul3@gmail.com>"]
+authors = ["Erdoğan Yoksul"]
 language = "en"
 src = "src"
 description = "A file reader that tracks read percentage and manages read state"
@@ -9,15 +9,22 @@ description = "A file reader that tracks read percentage and manages read state"
 edition = "2024"
 
 [build]
+build-dir = "../docs/site"
 create-missing = false
-
-[output.html.search]
-limit-results = 15
 
 [output.html]
 default-theme = "ayu"
+preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/eredotpkfr/preader"
+edit-url-template = "https://github.com/eredotpkfr/preader/edit/main/book/src/{path}"
 cname = "www.erdoganyoksul.com"
+
+[output.html.fold]
+enable = true
+level = 1
+
+[output.html.search]
+limit-results = 15
 
 [output.html.playground]
 runnable = false

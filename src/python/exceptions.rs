@@ -18,9 +18,13 @@ pub struct StateError {
 impl StateError {
     /// Creates the error from a message and the state name, both optional and positional
     #[new]
-    #[pyo3(signature = (message = String::new(), name = String::new(), /))]
-    fn py_new(message: String, name: String) -> PyClassInitializer<Self> {
-        Self { message, name }.into()
+    #[pyo3(signature = (message = "", name = "", /))]
+    fn py_new(message: &str, name: &str) -> PyClassInitializer<Self> {
+        Self {
+            message: message.to_owned(),
+            name: name.to_owned(),
+        }
+        .into()
     }
 
     /// Returns the error message

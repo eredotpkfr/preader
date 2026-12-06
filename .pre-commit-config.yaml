@@ -162,6 +162,20 @@ repos:
         files: (\.(lock|py|pyi|rs|toml)|stubtest-allowlist\.txt)$
         pass_filenames: false
 
+      - id: docs-mdbook-test
+        name: docs-mdbook-test
+        entry: make docs-mdbook-test
+        language: system
+        files: ^book/
+        pass_filenames: false
+
+      - id: docs-sphinx-build
+        name: docs-sphinx-build
+        entry: make docs-sphinx-build
+        language: system
+        files: ^docs/
+        pass_filenames: false
+
       - id: pytest
         name: pytest
         entry: make pytest

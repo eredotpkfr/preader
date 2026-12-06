@@ -2,14 +2,12 @@
 A file reader that tracks read percentage and manages read state
 """
 
-from _typeshed import SupportsLenAndGetItem
+from _typeshed import Incomplete, SupportsLenAndGetItem
 from datetime import datetime
 from os import PathLike
 from pathlib import Path
 from typing import SupportsIndex, final
 from typing_extensions import disjoint_base
-
-__all__ = ["ByteIterator", "ChunkIterator", "Config", "FileMetadata", "IteratorBase", "IteratorOptions", "LineIterator", "PReader", "SegmentIterator", "State", "StateConflictError", "StateCorruptError", "StateError", "StateIterator", "StateMismatchError", "StateOutdatedError", "StateRegistry", "Timestamps"]
 
 @final
 class ByteIterator(IteratorBase):
@@ -580,7 +578,7 @@ class StateConflictError(StateError):
     or from a `State` other than the saved one, overwrites it on its first save. Open a new
     iterator to continue
     """
-    def __new__(cls, message: str = ..., name: str = ..., /) -> StateConflictError:
+    def __new__(cls, message: str = "", name: str = "", /) -> StateConflictError:
         """
         Creates the error from a message and the state name, both optional and positional
         """
@@ -591,7 +589,7 @@ class StateCorruptError(StateError):
 
     Delete it with `reader.states.delete(error.name)` to start over
     """
-    def __new__(cls, message: str = ..., name: str = ..., /) -> StateCorruptError:
+    def __new__(cls, message: str = "", name: str = "", /) -> StateCorruptError:
         """
         Creates the error from a message and the state name, both optional and positional
         """
@@ -603,7 +601,7 @@ class StateError(Exception):
 
     It is raised itself when a part of the state name is a symlink or a case or Unicode alias
     """
-    def __new__(cls, message: str = ..., name: str = ..., /) -> StateError:
+    def __new__(cls, message: str = "", name: str = "", /) -> StateError:
         """
         Creates the error from a message and the state name, both optional and positional
         """
@@ -658,7 +656,7 @@ class StateMismatchError(StateError):
     Start over under a new state, or pass the `State` that `save()` returned. It is also the
     base of `StateOutdatedError`
     """
-    def __new__(cls, message: str = ..., name: str = ..., /) -> StateMismatchError:
+    def __new__(cls, message: str = "", name: str = "", /) -> StateMismatchError:
         """
         Creates the error from a message and the state name, both optional and positional
         """
@@ -669,7 +667,7 @@ class StateOutdatedError(StateMismatchError):
 
     Accept the change of a saved state with `reader.states.resync(error.name, file)`
     """
-    def __new__(cls, message: str = ..., name: str = ..., /) -> StateOutdatedError:
+    def __new__(cls, message: str = "", name: str = "", /) -> StateOutdatedError:
         """
         Creates the error from a message and the state name, both optional and positional
         """
@@ -819,3 +817,5 @@ class Timestamps:
         """
         When the state was last saved or resynced
         """
+
+def __getattr__(name: str) -> Incomplete: ...

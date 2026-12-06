@@ -67,7 +67,9 @@ codecov.json
 
 .DS_Store
 
-# Sphinx documentation
+# Docs (mdBook + Sphinx output)
+book/book/
+docs/site/
 docs/_build/
 
 # PyCharm

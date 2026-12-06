@@ -8,8 +8,6 @@ RED := $(shell tput setaf 1 2>/dev/null)
 RESET := $(shell tput sgr0 2>/dev/null)
 
 TARGETS := \
-	book-build \
-	book-test \
 	cargo-build \
 	cargo-check \
 	cargo-clean \
@@ -30,6 +28,16 @@ TARGETS := \
 	coverage-codecov \
 	coverage-lcov \
 	develop \
+	docs-build \
+	docs-clean \
+	docs-install \
+	docs-mdbook-build \
+	docs-mdbook-serve \
+	docs-mdbook-test \
+	docs-serve \
+	docs-sphinx-build \
+	docs-sphinx-linkcheck \
+	docs-sphinx-serve \
 	examples-python \
 	examples-rust \
 	install-cargo-clippy \
@@ -46,7 +54,6 @@ TARGETS := \
 	install-pre-commit-hooks \
 	install-uv-linux \
 	install-uv-mac \
-	live-book \
 	maturin-generate-ci \
 	mypy \
 	pre-commit \
@@ -62,7 +69,8 @@ TARGETS := \
 	stubtest \
 	stubtest-allowlist \
 	uv-audit \
-	uv-create-venv
+	uv-create-venv \
+	uv-upgrade
 
 ifneq ($(filter examples-python examples-rust,$(firstword $(MAKECMDGOALS))),)
 EXAMPLE ?= $(filter-out $(TARGETS),$(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS)))
@@ -89,10 +97,6 @@ help:
 	@echo "$(BOLD)$(CYAN)Usage:$(RESET) make $(BOLD)<target>$(RESET), where $(BOLD)<target>$(RESET) is one of:"
 	@echo "$(TARGETS)" | sed 's/ /, /g' | fold -s -w 76 | sed 's/^/  /; s/ *$$//'
 
-book-build:
-	@mdbook build book
-book-test:
-	@mdbook test book
 cargo-build:
 	@uv run cargo build --features python,experimental-inspect
 cargo-check:
@@ -138,6 +142,28 @@ coverage coverage-codecov coverage-lcov:
 develop:
 	@uv run python -c "import pathlib, shutil, sysconfig; shutil.rmtree(pathlib.Path(sysconfig.get_paths()['purelib']) / 'preader', ignore_errors=True)"
 	@uv run maturin develop --uv
+docs-build: docs-clean docs-mdbook-build docs-sphinx-build
+docs-clean:
+	@rm -rf docs/site
+docs-install:
+	@uv sync --group docs
+docs-mdbook-build:
+	@mdbook build book
+docs-mdbook-serve: docs-mdbook-test
+	@mdbook serve book
+docs-mdbook-test:
+	@mdbook test book
+docs-serve: docs-build
+	@printf '$(BOLD)$(GREEN)▶ Serving docs at http://localhost:8000$(RESET)\n'
+	@printf '  $(DIM)mdBook:  http://localhost:8000$(RESET)\n'
+	@printf '  $(DIM)Sphinx:  http://localhost:8000/api/python/$(RESET)\n\n'
+	@python3 -m http.server 8000 --directory docs/site
+docs-sphinx-build: develop
+	@uv run --no-sync --no-cache sphinx-build -W -b html docs docs/site/api/python
+docs-sphinx-linkcheck: develop
+	@uv run --no-sync --no-cache sphinx-build -b linkcheck docs docs/site/linkcheck
+docs-sphinx-serve: develop
+	@uv run --no-sync --no-cache sphinx-autobuild docs docs/site/api/python --port 8001
 examples-python: develop
 	$(call run-examples,python,py,$(EXAMPLES_PYTHON),uv run --no-sync python examples/python/$$example.py)
 examples-rust:
@@ -178,8 +204,6 @@ install-uv-linux:
 	@curl -LsSf https://astral.sh/uv/install.sh | sh
 install-uv-mac:
 	@brew install uv
-live-book: book-test
-	@mdbook serve book
 maturin-generate-ci:
 	@uv run maturin generate-ci github
 mypy:
@@ -213,3 +237,5 @@ uv-audit:
 	@uv audit
 uv-create-venv:
 	@uv venv --allow-existing $(if $(PYTHON),--python $(PYTHON))
+uv-upgrade:
+	@uv lock --upgrade
