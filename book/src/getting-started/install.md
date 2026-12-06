@@ -12,7 +12,7 @@ Or add it manually to your `Cargo.toml`
 
 ```toml
 [dependencies]
-preader = "0.1"
+preader = "1"
 ```
 
 ## Python
