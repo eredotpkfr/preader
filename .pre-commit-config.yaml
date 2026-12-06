@@ -173,7 +173,7 @@ repos:
         name: docs-sphinx-build
         entry: make docs-sphinx-build
         language: system
-        files: ^docs/
+        files: (^docs/|^src/python/|^python/preader/preader\.pyi$)
         pass_filenames: false
 
       - id: pytest
