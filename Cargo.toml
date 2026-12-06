@@ -139,5 +139,5 @@ path = "examples/rust/errors.rs"
 doc-scrape-examples = true
 
 [package.metadata.docs.rs]
-all-features = true
+features = ["testing"]
 rustdoc-args = ["--cfg", "docsrs"]
