@@ -34,8 +34,8 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-homepage = "https://www.erdoganyoksul.com/preader/"
-documentation = "https://www.erdoganyoksul.com/preader/"
+homepage = "https://erdoganyoksul.com/preader/"
+documentation = "https://erdoganyoksul.com/preader/"
 repository = "https://github.com/eredotpkfr/preader"
 changelog = "https://github.com/eredotpkfr/preader/blob/main/CHANGELOG.md"
 issues = "https://github.com/eredotpkfr/preader/issues"

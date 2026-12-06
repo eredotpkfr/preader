@@ -17,7 +17,7 @@ default-theme = "ayu"
 preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/eredotpkfr/preader"
 edit-url-template = "https://github.com/eredotpkfr/preader/edit/main/book/src/{path}"
-cname = "www.erdoganyoksul.com"
+cname = "erdoganyoksul.com"
 
 [output.html.fold]
 enable = true
