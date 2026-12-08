@@ -33,10 +33,12 @@ bar.set_style(
 while let Some(line) = lines.next() {
     let _line = line?;
     let pct = lines.percent();
+
     bar.set_position(pct.round() as u64);
     bar.set_message(format!("{pct:.1}%"));
 }
 
+bar.set_position(lines.percent().round() as u64);
 bar.abandon();
 ```
 
@@ -54,6 +56,7 @@ bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 for line in lines:
     bar.update(lines.percent() - bar.n)
 
+bar.update(lines.percent() - bar.n)
 bar.close()
 ```
 

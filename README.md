@@ -1,5 +1,3 @@
-# preader
-
 <p>
   <a href="https://github.com/eredotpkfr/preader/actions/workflows/tests.yml"><img alt="Test" src="https://img.shields.io/github/actions/workflow/status/eredotpkfr/preader/tests.yml?branch=main&label=test&logo=Github&labelColor=059669&color=e6e6e6"></a>
   <a href="https://app.codecov.io/gh/eredotpkfr/preader"><img alt="Coverage" src="https://img.shields.io/codecov/c/gh/eredotpkfr/preader?branch=main&labelColor=059669&color=e6e6e6&logo=codecov&logoColor=white"></a>
@@ -10,19 +8,25 @@
   <a href="https://github.com/eredotpkfr/preader/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/eredotpkfr/preader?labelColor=059669&color=e6e6e6"></a>
 </p>
 
+# preader
+
 `preader` is a file reader that tracks read progress and manages read state. You can read a file in `chunks`, `lines`, `bytes`, or delimited `segments`, save your position at any point, and resume later from exactly where you left off, even after a restart
 
 The library is available as a [Rust crate](https://crates.io/crates/preader) and as a [Python package](https://pypi.org/project/preader/) (via [PyO3](https://pyo3.rs/) bindings). Both APIs expose the same features with the same semantics
 
 ## Features
 
-- 🛠️ **Multiple Iterators:** Read files using `lines()`, `bytes()`, `chunks()`, or `segments()` depending on your use case
-- ▶️ **Resumable Reads:** Persist your read position to disk using `save()`, then resume from the same state whenever you want
-- 🏁 **Read Percentage:** Track how far you have read through the file with the `percent()` method
-- 💾 **Autosave:** Automatically saves your state at a configurable byte interval so you don't lose progress if the program crashes
-- 📁 **State Management:** Manage saved states through the registry with `names()`, `load()`, `search()`, `delete()`, `resync()` and more
-- 🔒 **State Verification:** Checks file size, path, modification time, and fingerprint before resuming to detect changes
-- 🎛️ **Windowing:** Control the read range with `start`, `end`, `skip`, and `limit` parameters
+- 🛠️ **Flexible Reading**
+  - Read files using `lines()`, `bytes()`, `chunks()`, or `segments()` depending on your use case 🚀
+  - Control the read range with windowing parameters like `start`, `end`, `skip`, and `limit` 🎛️
+- 💾 **State and Resume**
+  - Persist your read position to disk using `save()`, then resume from the same state whenever you want
+  - Automatically saves your state at a configurable byte interval so you don't lose progress on crashes ⚡
+  - Manage saved states through the registry with `names()`, `load()`, `search()`, `delete()`, `resync()` and more
+  - State verification using file size, path, modification time, and SHA-256 fingerprint to detect changes 🔒
+- 🏁 **Progress Tracking**
+  - Track how far you have read through the file with the `percent()` method
+  - Integrates with [tqdm](https://github.com/tqdm/tqdm) 🐍 and [indicatif](https://github.com/console-rs/indicatif) 🦀
 - 💻 **Cross Platform:** Works on Linux, macOS, and Windows with portable state naming rules
 
 ## Quickstart
@@ -176,6 +180,54 @@ for name in registry.names():
 
 # Clean up when done
 registry.delete("job-1")
+```
+
+### Progress Bar Integration
+
+#### Rust
+
+```rust
+use indicatif::{ProgressBar, ProgressStyle};
+use preader::PReader;
+
+let reader = PReader::default();
+let mut lines = reader.lines("data.txt").build()?;
+let bar = ProgressBar::new(100);
+
+bar.set_style(
+    ProgressStyle::with_template("{percent:>3}%|{bar:20}| {msg}")
+        .unwrap()
+        .progress_chars("█▉▊▋▌▍▎▏ "),
+);
+
+while let Some(line) = lines.next() {
+    let _line = line?;
+    let pct = lines.percent();
+
+    bar.set_position(pct.round() as u64);
+    bar.set_message(format!("{pct:.1}%"));
+}
+
+bar.set_position(lines.percent().round() as u64);
+bar.abandon();
+```
+
+#### Python
+
+```python
+from tqdm import tqdm
+from preader import PReader
+
+reader = PReader()
+lines = reader.lines("data.txt")
+
+bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
+
+for line in lines:
+    bar.update(lines.percent() - bar.n)
+
+bar.update(lines.percent() - bar.n)
+bar.close()
 ```
 
 ## Documentation
