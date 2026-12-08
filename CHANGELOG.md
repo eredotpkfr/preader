@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-08
+
+### Changed
+
+- Reorganized README features into grouped categories with descriptive sub-items
+- Added progress bar integration section to README with tqdm and indicatif examples
+- Moved badges above the heading in README and crate documentation
+- Synced book introduction features with README
+- Added final progress update calls to book progress bar examples
+
 ## [1.0.2] - 2026-12-06
 
 ### Changed
