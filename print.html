@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e9bd30ef.js";
+            window.path_to_searchindex_js = "searchindex-51b25280.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4de32971.js"></script>
@@ -183,13 +183,26 @@
 <p>The library is available as a <a href="https://crates.io/crates/preader">Rust crate</a> and as a <a href="https://pypi.org/project/preader/">Python package</a> (via <a href="https://pyo3.rs/">PyO3</a> bindings). Both APIs expose the same features with the same semantics</p>
 <h2 id="features"><a class="header" href="#features">Features</a></h2>
 <ul>
-<li>🛠️ <strong>Multiple Iterators:</strong> Read files using <code>lines()</code>, <code>bytes()</code>, <code>chunks()</code>, or <code>segments()</code> depending on your use case</li>
-<li>▶️ <strong>Resumable Reads:</strong> Persist your read position to disk using <code>save()</code>, then resume from the same state whenever you want</li>
-<li>🏁 <strong>Read Percentage:</strong> Track how far you have read through the file with the <code>percent()</code> method</li>
-<li>💾 <strong>Autosave:</strong> Automatically saves your state at a configurable byte interval so you don’t lose progress if the program crashes</li>
-<li>📁 <strong>State Management:</strong> Manage saved states through the registry with <code>names()</code>, <code>load()</code>, <code>search()</code>, <code>delete()</code>, <code>resync()</code> and more</li>
-<li>🔒 <strong>State Verification:</strong> Checks file size, path, modification time, and fingerprint before resuming to detect changes</li>
-<li>🎛️ <strong>Windowing:</strong> Control the read range with <code>start</code>, <code>end</code>, <code>skip</code>, and <code>limit</code> parameters</li>
+<li>🛠️ <strong>Flexible Reading</strong>
+<ul>
+<li>Read files using <code>lines()</code>, <code>bytes()</code>, <code>chunks()</code>, or <code>segments()</code> depending on your use case 🚀</li>
+<li>Control the read range with windowing parameters like <code>start</code>, <code>end</code>, <code>skip</code>, and <code>limit</code> 🎛️</li>
+</ul>
+</li>
+<li>💾 <strong>State and Resume</strong>
+<ul>
+<li>Persist your read position to disk using <code>save()</code>, then resume from the same state whenever you want</li>
+<li>Automatically saves your state at a configurable byte interval so you don’t lose progress on crashes ⚡</li>
+<li>Manage saved states through the registry with <code>names()</code>, <code>load()</code>, <code>search()</code>, <code>delete()</code>, <code>resync()</code> and more</li>
+<li>State verification using file size, path, modification time, and SHA-256 fingerprint to detect changes 🔒</li>
+</ul>
+</li>
+<li>🏁 <strong>Progress Tracking</strong>
+<ul>
+<li>Track how far you have read through the file with the <code>percent()</code> method</li>
+<li>Integrates with <a href="https://github.com/tqdm/tqdm">tqdm</a> 🐍 and <a href="https://github.com/console-rs/indicatif">indicatif</a> 🦀</li>
+</ul>
+</li>
 <li>💻 <strong>Cross Platform:</strong> Works on Linux, macOS, and Windows with portable state naming rules</li>
 </ul>
 <h2 id="who-is-this-for"><a class="header" href="#who-is-this-for">Who Is This For?</a></h2>
@@ -1701,10 +1714,12 @@ bar.set_style(
 while let Some(line) = lines.next() {
     let _line = line?;
     let pct = lines.percent();
+
     bar.set_position(pct.round() as u64);
     bar.set_message(format!("{pct:.1}%"));
 }
 
+bar.set_position(lines.percent().round() as u64);
 bar.abandon();</code></pre>
 <h2 id="progress-bar-with-tqdm-python"><a class="header" href="#progress-bar-with-tqdm-python">Progress Bar with Tqdm (Python)</a></h2>
 <pre><code class="language-python">from tqdm import tqdm
@@ -1718,6 +1733,7 @@ bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 for line in lines:
     bar.update(lines.percent() - bar.n)
 
+bar.update(lines.percent() - bar.n)
 bar.close()
 </code></pre>
 <blockquote>

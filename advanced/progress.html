@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e9bd30ef.js";
+            window.path_to_searchindex_js = "../searchindex-51b25280.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4de32971.js"></script>
@@ -210,10 +210,12 @@ bar.set_style(
 while let Some(line) = lines.next() {
     let _line = line?;
     let pct = lines.percent();
+
     bar.set_position(pct.round() as u64);
     bar.set_message(format!("{pct:.1}%"));
 }
 
+bar.set_position(lines.percent().round() as u64);
 bar.abandon();</code></pre>
 <h2 id="progress-bar-with-tqdm-python"><a class="header" href="#progress-bar-with-tqdm-python">Progress Bar with Tqdm (Python)</a></h2>
 <pre><code class="language-python">from tqdm import tqdm
@@ -227,6 +229,7 @@ bar = tqdm(total=100, bar_format="{l_bar}{bar}| {n:.1f}%")
 for line in lines:
     bar.update(lines.percent() - bar.n)
 
+bar.update(lines.percent() - bar.n)
 bar.close()
 </code></pre>
 <blockquote>
